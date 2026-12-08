@@ -1092,14 +1092,14 @@ Um exemplo com a minha parte: o requisito RF006, de auditoria, foi feito na bran
 
 Também temos lacunas: não usamos pull requests nem issues, então a revisão foi feita por merges cruzados e pela revisão dos documentos, e a main não tinha proteção. Numa próxima versão, a integração seria só por pull request com CI verde.
 
-Ponte: O Felipe mostra o pipeline e os ambientes.
+Ponte: O Luan volta para mostrar o pipeline e os ambientes.
 
 Nota: Tempo alvo: 50 s. Ter o histórico do GitHub (ou git log --graph) aberto para mostrar o merge 0fb701d.
     </script>
   </section>
 
   <!-- 10. PIPELINE -->
-  <section class="slide" data-title="Pipeline, ambientes e release" data-section="4 · Evidências" data-quem="Felipe" data-tempo="50" aria-roledescription="slide">
+  <section class="slide" data-title="Pipeline, ambientes e release" data-section="4 · Evidências" data-quem="Luan" data-tempo="50" aria-roledescription="slide">
     <div class="slide__miolo topo-pilha">
       <span class="kicker r">Pipeline, ambientes e release</span>
       <h2 class="titulo r">Cada push na main passa por <mark>três workflows</mark></h2>
@@ -1119,7 +1119,7 @@ Nota: Tempo alvo: 50 s. Ter o histórico do GitHub (ou git log --graph) aberto p
       </div>
     </div>
     <script type="text/plain" class="fala">
-Cada push na main dispara três workflows. O do back audita dependências, roda lint, tipos, build, testes com cobertura mínima, a medição de qualidade e a integração com banco real. O do front faz o mesmo para a interface e depois roda o ensaio ponta a ponta. O terceiro constrói as imagens Docker e, quando publicamos uma tag, envia ao registro do GitHub.
+Cada push na main dispara três workflows. Eu montei o do back e as travas de qualidade: ele audita dependências, roda lint, tipos, build, testes com cobertura mínima, a medição de qualidade e a integração com banco real. O do front faz o mesmo para a interface e depois roda o ensaio ponta a ponta. O terceiro constrói as imagens Docker e, quando publicamos uma tag, envia ao registro do GitHub.
 
 O status está na tabela sem maquiagem. [Ler a linha vermelha, se houver.]
 
@@ -1127,7 +1127,7 @@ Temos três ambientes: desenvolvimento com Docker Compose, teste no CI com banco
 
 Ponte: O Péricles apresenta as limitações e a dívida técnica.
 
-Nota: Tempo alvo: 50 s. Atualizar DADOS.ci antes do dia. Em 30/11, o job e2e falhava na instalação dos navegadores (o ensaio passa localmente): diga isso, não esconda.
+Nota: Tempo alvo: 50 s. Docker, deploy e o CI do front são do Felipe: se perguntarem, ele complementa. Atualizar DADOS.ci antes do dia. Em 30/11, o job e2e falhava na instalação dos navegadores (o ensaio passa localmente): diga isso, não esconda.
     </script>
   </section>
 
@@ -1157,14 +1157,14 @@ Na prioridade média: o teste de usabilidade com um analista não foi registrado
 
 E há um risco que aceitamos de propósito: quem tem acesso administrativo ao banco consegue alterar dados fora da auditoria. Mitigamos com banco sem porta publicada, SSH restrito e registro de cada intervenção.
 
-Ponte: O Felipe fecha com os resultados.
+Ponte: A Raíssa fecha com os resultados.
 
 Nota: Tempo alvo: 50 s. Se o e2e do CI já estiver verde, trocar essa linha por "resolvido em [data]".
     </script>
   </section>
 
   <!-- 12. RESULTADOS -->
-  <section class="slide" data-title="Resultados e conclusão" data-section="5 · Conclusão" data-quem="Felipe" data-tempo="70" aria-roledescription="slide">
+  <section class="slide" data-title="Resultados e conclusão" data-section="5 · Conclusão" data-quem="Raíssa" data-tempo="70" aria-roledescription="slide">
     <div class="slide__miolo topo-pilha">
       <span class="kicker r">Resultados e evidências de entrega</span>
       <h2 class="titulo r">A versão pode ser entregue? <mark>Sim, com ressalvas</mark></h2>
@@ -1195,7 +1195,7 @@ Com ressalvas, porque os dados são só sintéticos, a usabilidade não foi vali
 
 A principal lição foi medir antes de decidir. Obrigado; estamos prontos para as perguntas.
 
-Nota: Tempo alvo: 1 min 10 s. Aqui o cronômetro deve marcar 15:00. Se estiver atrasado, cortar a "lição principal".
+Nota: Tempo alvo: 1 min 10 s. Aqui o cronômetro deve marcar 15:00. Se estiver atrasado, cortar a "lição principal". Depois, o Felipe chama as perguntas.
     </script>
   </section>
 

@@ -2,7 +2,7 @@
 
 COMP0503 Engenharia de Software · Turma 02 · 2026.2 · **15 minutos** (Guia de Apresentação, seção 2).
 
-Felipe é o fio condutor: abre, faz as transições entre blocos e fecha.
+Felipe é o fio condutor: abre, faz as transições entre blocos e chama as perguntas. Raíssa faz a conclusão.
 Cada integrante apresenta o que construiu, para que a contribuição de cada um seja identificável (barema: "participação efetiva de todos").
 
 As falas completas ficam dentro dos slides: abra `apresentacao.html` e aperte `P` para abrir a janela do apresentador, com fala e cronômetro.
@@ -20,12 +20,14 @@ As falas completas ficam dentro dos slides: abra `apresentacao.html` e aperte `P
 | Demonstração funcional (5 min) | 7 · Demonstração ao vivo | todos (ver abaixo) | 5:00 | 10:00 |
 | Evidências de Engenharia (3 min) | 8 · Verificação e testes | Luan | 1:20 | 11:20 |
 | | 9 · Repositório e rastreabilidade | Nayara | 0:50 | 12:10 |
-| | 10 · Pipeline, ambientes e release | Felipe | 0:50 | 13:00 |
+| | 10 · Pipeline, ambientes e release | Luan | 0:50 | 13:00 |
 | Resultados e conclusão (2 min) | 11 · Riscos, limitações e dívida | Péricles | 0:50 | 13:50 |
-| | 12 · Resultados e conclusão | Felipe | 1:10 | 15:00 |
+| | 12 · Resultados e conclusão | Raíssa | 1:10 | 15:00 |
 | Perguntas | 13 · Defesa técnica | todos | — | — |
 
-Tempo de fala por pessoa: Felipe 4:40 · Péricles 2:50 · Luan 2:40 · Raíssa 2:30 · Nayara 2:20.
+Slides por pessoa: Felipe 3 · Luan 2 · Nayara 2 · Péricles 2 · Raíssa 2 (a demonstração e as perguntas são de todos).
+
+Tempo de fala por pessoa: Raíssa 3:40 · Luan 3:30 · Péricles 2:50 · Felipe 2:40 · Nayara 2:20.
 
 ## Demonstração (slide 7, 5 min)
 
@@ -62,9 +64,9 @@ As regras são as mesmas do ensaio e2e (`front/e2e/fluxo_completo.spec.ts`), ent
 7. **Todos:** demonstração D0–D7.
 8. **Luan:** pirâmide de testes com números reais, um caso de limite e um de falha, cobertura e refatoração; o que os testes não provam.
 9. **Nayara:** branches, commits, rastreio de requisito até o teste; a lacuna de PRs e issues.
-10. **Felipe:** workflows, status real (incluindo o que está vermelho), Docker, segredos, logs e backup.
+10. **Luan:** workflows, status real (incluindo o que está vermelho), Docker, segredos, logs e backup.
 11. **Péricles:** limitações e dívidas priorizadas.
-12. **Felipe:** responde à pergunta final do guia: "pode ser entregue? Com ressalvas", e por quê.
+12. **Raíssa:** responde à pergunta final do guia: "pode ser entregue? Com ressalvas", e por quê.
 
 ## Quem responde o quê na defesa
 
