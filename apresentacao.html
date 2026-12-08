@@ -1,0 +1,1794 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DataQualiSUS · Demo Day</title>
+<meta name="description" content="DataQualiSUS · Projeto Integrador · COMP0503 Engenharia de Software · UFS 2026.2 · Equipe P2611">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   DataQualiSUS · Demo Day · estilo "livro de registros"
+   Papel creme com pautas de planilha, serifada editorial para as ideias,
+   Lexend (desenhada para leitura) no corpo, mono para dados.
+   Cores com significado fixo em todo o deck, as mesmas do produto:
+     violeta = unicidade · âmbar = completude · azul = validade
+     verde = aprovado / entregue · vermelho = falha / pendência
+   Tudo escala por --u (1% da largura de um palco 16:9 que cabe na tela).
+   ========================================================================== */
+
+:root {
+  --papel: #f6f3ea;
+  --papel-2: #ebe6d6;
+  --card: #fffdf8;
+  --tinta: #16211c;
+  --tinta-2: #35443c;
+  --mudo: #56625b;
+  --linha: #d8d0bb;
+  --pauta: rgba(22, 33, 28, .055);
+
+  --verde: #0f6b4f;
+  --verde-soft: #dcefe5;
+  --uni: #6a3fb5;
+  --uni-soft: #ece4f8;
+  --com: #8f5200;
+  --com-soft: #fbecd2;
+  --val: #0b5c86;
+  --val-soft: #dcebf4;
+  --erro: #b3261e;
+  --erro-soft: #f9e1de;
+  --foco: #0b5c86;
+
+  --p: var(--verde);
+  --p-soft: var(--verde-soft);
+
+  --u: min(1vw, 1.7778vh);
+  --pad-x: calc(var(--u) * 6.4);
+  --pad-top: calc(var(--u) * 7.2);
+  --pad-bottom: calc(var(--u) * 6.8);
+  --radius: calc(var(--u) * .5);
+
+  --f-head: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --f-sans: 'Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --ease: cubic-bezier(.2, .75, .25, 1);
+  --sombra: 0 1px 0 rgba(22, 33, 28, .06), 0 calc(var(--u) * .5) calc(var(--u) * 1.8) rgba(22, 33, 28, .07);
+}
+
+.c-uni { --p: var(--uni); --p-soft: var(--uni-soft); }
+.c-com { --p: var(--com); --p-soft: var(--com-soft); }
+.c-val { --p: var(--val); --p-soft: var(--val-soft); }
+.c-erro { --p: var(--erro); --p-soft: var(--erro-soft); }
+
+@media (prefers-contrast: more) {
+  :root { --mudo: #3c4740; --tinta-2: #1f2b25; --linha: #a89f88; --pauta: rgba(22, 33, 28, .1); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--f-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font: inherit; color: inherit; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+p { margin: 0; }
+figure { margin: 0; }
+code, .mono { font-family: var(--f-mono); }
+
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 4px; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.pular {
+  position: fixed;
+  top: 8px; left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--f-mono);
+  font-size: 14px;
+  transform: translateY(-200%);
+}
+.pular:focus { transform: none; }
+
+/* ------------------------------------------------------------ tipografia -- */
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * .8);
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .95);
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--p);
+}
+
+.kicker::before {
+  content: '';
+  width: calc(var(--u) * 1.6);
+  height: 2px;
+  background: currentColor;
+}
+
+.display {
+  margin: 0;
+  font-family: var(--f-head);
+  font-size: calc(var(--u) * 7.2);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.035em;
+  font-variation-settings: 'opsz' 144;
+}
+
+.titulo {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--f-head);
+  font-size: calc(var(--u) * 3.1);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  font-variation-settings: 'opsz' 96;
+}
+
+/* sublinhado de caneta verde que se desenha quando o slide abre */
+.titulo mark, .display mark {
+  background: none;
+  color: inherit;
+  background-image: linear-gradient(var(--p), var(--p));
+  background-size: 0% .12em;
+  background-position: 0 92%;
+  background-repeat: no-repeat;
+  transition: background-size 1s var(--ease) .6s;
+}
+.slide.is-active mark { background-size: 100% .12em; }
+
+.lead {
+  max-width: 52ch;
+  font-size: calc(var(--u) * 1.55);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.lead strong { font-weight: 600; color: var(--tinta); }
+
+.nota {
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .9);
+  line-height: 1.5;
+  color: var(--mudo);
+}
+
+.faixa {
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2);
+  border-left: calc(var(--u) * .35) solid var(--p);
+  background: var(--p-soft);
+  font-size: calc(var(--u) * 1.4);
+  line-height: 1.4;
+  color: var(--tinta);
+}
+.faixa strong { font-weight: 600; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * .4);
+  padding: calc(var(--u) * .2) calc(var(--u) * .7);
+  border-radius: 99px;
+  background: var(--p-soft);
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .8);
+  font-weight: 500;
+  color: var(--p);
+  white-space: nowrap;
+}
+
+.ok { --p: var(--verde); --p-soft: var(--verde-soft); }
+.falha { --p: var(--erro); --p-soft: var(--erro-soft); }
+.aviso { --p: var(--com); --p-soft: var(--com-soft); }
+
+/* marca das três dimensões */
+.dims { display: inline-flex; gap: 3px; }
+.dims i { display: block; width: calc(var(--u) * .55); height: calc(var(--u) * .55); min-width: 6px; min-height: 6px; border-radius: 2px; }
+.dims i:nth-child(1) { background: var(--uni); }
+.dims i:nth-child(2) { background: var(--com); }
+.dims i:nth-child(3) { background: var(--val); }
+
+/* ---------------------------------------------------------------- chrome -- */
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  height: calc(var(--u) * 5.4);
+  padding: 0 var(--pad-x);
+  pointer-events: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+
+.topbar__marca {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * .8);
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .8);
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.topbar__direita { display: flex; align-items: center; gap: calc(var(--u) * 1.6); }
+
+.topbar__secao {
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .8);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.quem {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * .6);
+  padding: calc(var(--u) * .25) calc(var(--u) * .9) calc(var(--u) * .25) calc(var(--u) * .25);
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: calc(var(--u) * .95);
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.quem:empty { display: none; }
+
+.mono-ini {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 2.1);
+  height: calc(var(--u) * 2.1);
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 50%;
+  background: var(--tinta);
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .75);
+  font-weight: 600;
+  color: var(--papel);
+}
+
+body[data-chrome="off"] .topbar { opacity: 0; transform: translateY(-30%); }
+
+.navbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  height: calc(var(--u) * 5.2);
+  padding: 0 var(--pad-x);
+  pointer-events: none;
+}
+
+.navbar > * { pointer-events: auto; }
+
+.contador {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * .5);
+  min-width: calc(var(--u) * 14);
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .95);
+  font-variant-numeric: tabular-nums;
+  color: var(--mudo);
+}
+
+.contador em { font-family: var(--f-head); font-size: calc(var(--u) * 1.8); font-style: normal; font-weight: 700; color: var(--tinta); }
+
+.pontos { display: flex; gap: calc(var(--u) * .4); }
+
+.pontos button {
+  display: block;
+  width: calc(var(--u) * 1.1);
+  height: calc(var(--u) * .4);
+  min-height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: #cbc3ad;
+  cursor: pointer;
+  transition: width .4s var(--ease), background .3s;
+}
+
+.pontos button[aria-current="true"] { width: calc(var(--u) * 2.6); background: var(--tinta); }
+
+.navbar__acoes { display: flex; align-items: center; gap: calc(var(--u) * .5); min-width: calc(var(--u) * 14); justify-content: flex-end; }
+
+.btn-ico {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 2.7);
+  height: calc(var(--u) * 2.7);
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.btn-ico svg { width: 46%; height: 46%; }
+.btn-ico:hover:not(:disabled) { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.btn-ico:disabled { opacity: .35; cursor: default; }
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * .5);
+  height: calc(var(--u) * 2.7);
+  min-height: 32px;
+  padding: 0 calc(var(--u) * 1.1);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--card);
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .85);
+  font-weight: 500;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.btn-pill svg { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); min-width: 14px; min-height: 14px; }
+.btn-pill:hover,
+.btn-pill[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+.progresso {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 21;
+  height: 4px;
+  background: rgba(22, 33, 28, .06);
+}
+
+.progresso span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--uni) 0 33.3%, var(--com) 33.3% 66.6%, var(--val) 66.6%);
+  transition: width .6s var(--ease);
+}
+
+/* ---------------------------------------------------------------- fala -- */
+
+.fala { display: none; }
+
+/* ---------------------------------------------------------------- slides -- */
+
+.deck { position: fixed; inset: 0; outline: none; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  background:
+    linear-gradient(90deg, transparent calc(var(--pad-x) - var(--u) * 2.2), rgba(179, 38, 30, .16) calc(var(--pad-x) - var(--u) * 2.2), rgba(179, 38, 30, .16) calc(var(--pad-x) - var(--u) * 2.2 + 1px), transparent calc(var(--pad-x) - var(--u) * 2.2 + 1px)),
+    repeating-linear-gradient(transparent 0 calc(var(--u) * 3.2 - 1px), var(--pauta) calc(var(--u) * 3.2 - 1px) calc(var(--u) * 3.2)),
+    var(--papel);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.5%);
+  transition: opacity .6s var(--ease), transform .7s var(--ease), visibility 0s .7s;
+}
+
+.slide.is-past { transform: translateY(-1.5%); }
+
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .6s var(--ease), transform .7s var(--ease), visibility 0s;
+}
+
+.slide__miolo { position: relative; z-index: 1; width: 100%; height: 100%; }
+
+/* entrada escalonada: o JS numera cada .r com --i */
+.r {
+  opacity: 0;
+  transform: translateY(calc(var(--u) * 1.2));
+  transition: opacity .6s var(--ease), transform .8s var(--ease);
+}
+
+.slide.is-active .r {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(.15s + var(--i, 0) * .07s);
+}
+
+.pilha { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2); }
+.topo-pilha { display: flex; flex-direction: column; gap: calc(var(--u) * 1.8); }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3.2); align-items: start; }
+.dupla--60 { grid-template-columns: 1.35fr 1fr; }
+.col { display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); }
+
+.g2, .g3, .g4, .g5 { display: grid; gap: calc(var(--u) * 1.2); }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g5 { grid-template-columns: repeat(5, 1fr); }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * .6);
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 1.7);
+  border: 1px solid var(--linha);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+
+.card__k {
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * .8);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--p);
+}
+
+.card b, .card h3 { margin: 0; font-family: var(--f-head); font-size: calc(var(--u) * 1.6); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.card p { font-size: calc(var(--u) * 1.12); line-height: 1.5; color: var(--tinta-2); }
+.card--topo { border-top: calc(var(--u) * .3) solid var(--p); }
+.mini { padding: calc(var(--u) * 1) calc(var(--u) * 1.3); gap: calc(var(--u) * .35); }
+.card.mini b { font-size: calc(var(--u) * 1.32); }
+.card.mini p, .faixa.mini { font-size: calc(var(--u) * 1.04); }
+
+/* listas com marcador quadrado */
+.lista { display: flex; flex-direction: column; gap: calc(var(--u) * .75); }
+.lista li { position: relative; padding-left: calc(var(--u) * 1.8); font-size: calc(var(--u) * 1.22); line-height: 1.45; color: var(--tinta-2); }
+.lista li::before { content: ''; position: absolute; left: 0; top: .55em; width: calc(var(--u) * .6); height: calc(var(--u) * .6); border-radius: 2px; background: var(--p); }
+.lista strong { font-weight: 600; color: var(--tinta); }
+.lista--menor li { font-size: calc(var(--u) * 1.08); }
+
+/* tabela de registros */
+.tabela { width: 100%; border-collapse: collapse; font-size: calc(var(--u) * 1.05); }
+.tabela caption { caption-side: top; padding-bottom: calc(var(--u) * .6); text-align: left; font-family: var(--f-mono); font-size: calc(var(--u) * .8); letter-spacing: .08em; text-transform: uppercase; color: var(--mudo); }
+.tabela th, .tabela td { padding: calc(var(--u) * .62) calc(var(--u) * .9); border-bottom: 1px solid var(--linha); text-align: left; vertical-align: top; line-height: 1.35; }
+.tabela thead th { border-bottom: 2px solid var(--tinta); font-family: var(--f-mono); font-size: calc(var(--u) * .78); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--mudo); }
+.tabela tbody th { font-weight: 600; color: var(--tinta); }
+.tabela td { color: var(--tinta-2); }
+.tabela code { font-size: .92em; }
+.tabela--compacta { font-size: calc(var(--u) * 1.08); }
+.tabela--compacta th, .tabela--compacta td { padding: calc(var(--u) * .55) calc(var(--u) * .8); }
+
+/* números grandes */
+.metricas { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1.2); }
+.metrica { display: flex; flex-direction: column; gap: calc(var(--u) * .4); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.5); border-top: calc(var(--u) * .3) solid var(--p); background: var(--card); box-shadow: var(--sombra); }
+.metrica b { font-family: var(--f-head); font-size: calc(var(--u) * 3.6); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--p); font-variant-numeric: tabular-nums; }
+.metrica span { font-size: calc(var(--u) * 1); line-height: 1.4; color: var(--tinta-2); }
+
+/* código */
+.codigo {
+  margin: 0;
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6);
+  border-radius: var(--radius);
+  background: #17241e;
+  color: #e9efe9;
+  font-family: var(--f-mono);
+  font-size: calc(var(--u) * 1);
+  line-height: 1.6;
+  white-space: pre;
+  overflow: hidden;
+}
+.codigo .c { color: #9fb6a9; }
+.codigo .s { color: #f2c879; }
+.codigo .k { color: #b9a4f0; }
+.codigo figcaption { margin-bottom: calc(var(--u) * .6); font-size: calc(var(--u) * .8); color: #9fb6a9; letter-spacing: .06em; text-transform: uppercase; }
+
+/* rastreio em cadeia */
+.cadeia { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(var(--u) * .6); }
+.cadeia li { display: flex; flex-direction: column; gap: calc(var(--u) * .25); padding: calc(var(--u) * .8) calc(var(--u) * 1); border: 1px solid var(--linha); border-radius: var(--radius); background: var(--card); }
+.cadeia small { font-family: var(--f-mono); font-size: calc(var(--u) * .72); letter-spacing: .08em; text-transform: uppercase; color: var(--mudo); }
+.cadeia code { font-size: calc(var(--u) * 1); color: var(--tinta); }
+.cadeia .seta { justify-content: center; padding: 0; border: 0; background: none; font-size: calc(var(--u) * 1.5); color: var(--mudo); }
+
+/* passos da demonstração */
+.passos { display: flex; flex-direction: column; gap: calc(var(--u) * .55); }
+.passos li { display: grid; grid-template-columns: calc(var(--u) * 3.2) calc(var(--u) * 11) 1fr calc(var(--u) * 12) calc(var(--u) * 4.2); gap: calc(var(--u) * 1); align-items: center; padding: calc(var(--u) * .55) calc(var(--u) * 1); border: 1px solid var(--linha); border-radius: var(--radius); background: var(--card); font-size: calc(var(--u) * 1.05); line-height: 1.35; color: var(--tinta-2); }
+.passos .n { font-family: var(--f-mono); font-weight: 600; color: var(--verde); }
+.passos .p { display: flex; align-items: center; gap: calc(var(--u) * .5); font-weight: 500; color: var(--tinta); }
+.passos .r-req { font-family: var(--f-mono); font-size: calc(var(--u) * .85); color: var(--mudo); }
+.passos .t { font-family: var(--f-mono); font-size: calc(var(--u) * .9); text-align: right; color: var(--mudo); }
+.passos li.exc { border-color: var(--erro); background: #fffaf9; }
+.passos li.exc .n { color: var(--erro); }
+
+/* pipeline */
+.esteira { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * .45); }
+.esteira span { padding: calc(var(--u) * .35) calc(var(--u) * .75); border: 1px solid var(--linha); border-radius: 6px; background: var(--card); font-family: var(--f-mono); font-size: calc(var(--u) * .85); color: var(--tinta-2); }
+.esteira i { font-style: normal; color: var(--mudo); }
+
+.status { display: inline-flex; align-items: center; gap: calc(var(--u) * .5); font-family: var(--f-mono); font-size: calc(var(--u) * .9); font-weight: 500; color: var(--p); }
+.status::before { content: ''; width: calc(var(--u) * .75); height: calc(var(--u) * .75); min-width: 8px; min-height: 8px; border-radius: 50%; background: var(--p); }
+
+/* ------------------------------------------------------------------ capa -- */
+
+.slide--capa, .slide--fim { padding: 0; overflow: hidden; }
+
+.capa { display: grid; grid-template-columns: 1.05fr .95fr; height: 100%; }
+
+.capa__texto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 1.8);
+  padding: calc(var(--u) * 5) calc(var(--u) * 2) calc(var(--u) * 6) var(--pad-x);
+}
+
+.capa__equipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * .8); margin-top: calc(var(--u) * .6); }
+.capa__equipe li { display: flex; flex-direction: column; gap: calc(var(--u) * .4); padding-top: calc(var(--u) * .8); border-top: 2px solid var(--tinta); }
+.capa__equipe b { font-size: calc(var(--u) * 1.02); font-weight: 600; line-height: 1.2; }
+.capa__equipe span { font-size: calc(var(--u) * .82); line-height: 1.35; color: var(--mudo); }
+.capa__equipe li.fio { border-top-color: var(--verde); }
+
+.capa__meta { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .5) calc(var(--u) * 2.4); padding-top: calc(var(--u) * 1.2); border-top: 1px solid var(--linha); }
+.capa__meta div { display: flex; flex-direction: column; gap: calc(var(--u) * .25); }
+.capa__meta small { font-family: var(--f-mono); font-size: calc(var(--u) * .72); letter-spacing: .1em; text-transform: uppercase; color: var(--mudo); }
+.capa__meta p { font-family: var(--f-mono); font-size: calc(var(--u) * .98); color: var(--tinta); }
+
+/* planilha da capa: o produto em miniatura */
+.capa__planilha {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 6) var(--pad-x) calc(var(--u) * 6) calc(var(--u) * 1);
+  background: var(--tinta);
+  color: #e9efe9;
+}
+
+.planilha { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: calc(var(--u) * .92); }
+.planilha caption { caption-side: top; padding-bottom: calc(var(--u) * .8); text-align: left; font-size: calc(var(--u) * .78); letter-spacing: .1em; text-transform: uppercase; color: #9fb6a9; }
+.planilha th, .planilha td { padding: calc(var(--u) * .5) calc(var(--u) * .7); border-bottom: 1px solid rgba(233, 239, 233, .14); text-align: left; }
+.planilha th { font-weight: 500; color: #9fb6a9; }
+.planilha td { position: relative; transition: background .6s var(--ease), color .6s; }
+.planilha td.f { color: #fff; }
+.slide.is-active .planilha td.f-uni { background: rgba(167, 133, 232, .38); transition-delay: 1s; }
+.slide.is-active .planilha td.f-com { background: rgba(240, 177, 80, .4); transition-delay: 1.5s; }
+.slide.is-active .planilha td.f-val { background: rgba(92, 166, 214, .42); transition-delay: 2s; }
+
+.indic { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * .9); }
+.indic div { display: flex; flex-direction: column; gap: calc(var(--u) * .3); padding: calc(var(--u) * .9) calc(var(--u) * 1); border-top: 3px solid var(--k); background: rgba(233, 239, 233, .06); }
+.indic small { font-size: calc(var(--u) * .76); letter-spacing: .08em; text-transform: uppercase; color: #c7d4cc; }
+.indic b { font-family: var(--f-head); font-size: calc(var(--u) * 2.4); font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.indic span { font-family: var(--f-mono); font-size: calc(var(--u) * .76); color: #9fb6a9; }
+
+/* -------------------------------------------------------------- diagrama -- */
+
+.diagrama { display: block; width: 100%; height: auto; }
+.diagrama .no rect { fill: var(--card); stroke: var(--tinta); stroke-width: 1.6; }
+.diagrama .no--forte rect { fill: var(--tinta); }
+.diagrama .no--forte text { fill: var(--papel); }
+.diagrama .no--forte .sub { fill: #c7d4cc; }
+.diagrama .no--aux rect { stroke-dasharray: 6 5; fill: var(--papel-2); }
+.diagrama .no--dado rect { fill: var(--verde-soft); stroke: var(--verde); }
+.diagrama text { font-family: var(--f-sans); font-size: 14px; fill: var(--tinta); }
+.diagrama .tit { font-weight: 600; font-size: 15px; }
+.diagrama .sub { font-size: 12px; fill: var(--tinta-2); }
+.diagrama .rot { font-family: var(--f-mono); font-size: 11px; fill: var(--mudo); }
+.diagrama .lig { fill: none; stroke: var(--tinta-2); stroke-width: 1.6; marker-end: url(#seta); }
+.diagrama .lig--aux { stroke-dasharray: 5 5; stroke: var(--mudo); }
+
+/* ------------------------------------------------------------------- fim -- */
+
+.fim { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2); height: 100%; padding: 0 var(--pad-x); }
+
+/* ================================================================ caneta == */
+
+.tinta { position: fixed; inset: 0; z-index: 15; pointer-events: none; touch-action: none; }
+body.is-draw .tinta { pointer-events: auto; }
+.tinta--marca, body.is-draw .tinta--marca { z-index: 14; mix-blend-mode: multiply; pointer-events: none; }
+
+.ponteiro {
+  position: fixed; top: 0; left: 0; z-index: 16;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .95), 0 1px 5px rgba(22, 33, 28, .4);
+  pointer-events: none; opacity: 0;
+  transform: translate(-200px, -200px);
+  will-change: transform;
+}
+.ponteiro.is-on { opacity: 1; }
+html.is-draw, html.is-draw body, html.is-draw .tinta, html.is-draw .slide, html.is-draw .deck { cursor: none !important; }
+body:not(.is-draw) .ponteiro { opacity: 0; }
+.ponteiro[data-modo="hl"] { opacity: 0; }
+.ponteiro[data-modo="hl"].is-on { opacity: .85; }
+.ponteiro[data-modo="borracha"] { background: rgba(255, 255, 255, .55); border: 1.5px dashed var(--tinta); }
+
+.caneta {
+  position: fixed; top: 50%; left: calc(var(--u) * 1.2); z-index: 30;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: rgba(255, 253, 248, .96);
+  box-shadow: 0 12px 40px rgba(22, 33, 28, .16);
+  transform: translate(-130%, -50%);
+  opacity: 0; visibility: hidden;
+  transition: transform .4s var(--ease), opacity .3s, visibility 0s .4s;
+}
+body.is-draw .caneta { transform: translate(0, -50%); opacity: 1; visibility: visible; transition: transform .4s var(--ease), opacity .3s, visibility 0s; }
+.caneta button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; color: var(--tinta); cursor: pointer; }
+.caneta button:hover { background: var(--papel-2); }
+.caneta button[aria-pressed="true"] { border-color: var(--tinta); background: var(--papel-2); }
+.caneta button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.caneta .cor i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
+.caneta .esp i { display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--tinta); }
+.caneta hr { width: 22px; margin: 2px 0; border: 0; border-top: 1px solid var(--linha); }
+
+/* ------------------------------------------------------ telas estreitas -- */
+
+@media (max-width: 640px) {
+  .topbar__marca, .pontos, .topbar__secao { display: none; }
+  .btn-pill span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
+}
+
+/* --------------------------------------------- impressão: um slide por página -- */
+/* Ctrl+P gera o PDF de contingência com todos os slides. */
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  html, body { width: 1600px; height: auto; overflow: visible; background: var(--papel); }
+  :root { --u: 16px; }
+  .topbar, .navbar, .progresso, .caneta, .tinta, .ponteiro, .pular { display: none !important; }
+  .deck { position: static; }
+  .slide { position: relative; width: 1600px; height: 900px; opacity: 1 !important; visibility: visible !important; transform: none !important; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .r { opacity: 1 !important; transform: none !important; }
+  .slide mark { background-size: 100% .12em; }
+}
+</style>
+</head>
+<body data-chrome="off">
+
+<a class="pular" href="#deck">Ir para os slides</a>
+
+<header class="topbar">
+  <span class="topbar__marca"><span class="dims" aria-hidden="true"><i></i><i></i><i></i></span>DataQualiSUS · Demo Day 2026.2</span>
+  <span class="topbar__direita">
+    <span class="topbar__secao" data-deck-secao></span>
+    <span class="quem" data-deck-quem></span>
+  </span>
+</header>
+
+<!--
+  Cada slide guarda:
+  · data-title, data-section; data-quem (quem fala) e data-tempo (segundos previstos);
+  · a fala em <script type="text/plain" class="fala">. Parágrafos separados por linha em branco.
+    "Mostre:" vira caixa verde (o que apontar na tela), "Ponte:" gancho para o próximo, "Nota:" apoio.
+  Valores que mudam (versão, commit, data, status do CI) ficam em DADOS, no script do fim.
+-->
+<main class="deck" id="deck" tabindex="-1" aria-roledescription="apresentação" aria-label="DataQualiSUS, Demo Day">
+
+  <!-- 1. CAPA -->
+  <section class="slide slide--capa" data-title="Capa" data-chrome="off" data-quem="Felipe" data-tempo="30" aria-roledescription="slide">
+    <div class="capa">
+      <div class="capa__texto">
+        <span class="kicker r">UFS · DCOMP · COMP0503 Engenharia de Software · Turma 02</span>
+        <h1 class="display r">DataQualiSUS</h1>
+        <p class="lead r">Avaliação e tratamento controlado da qualidade de datasets de saúde, com <strong>prévia antes de alterar</strong>, <strong>versões imutáveis</strong> e <strong>auditoria</strong> de cada mudança.</p>
+        <ul class="capa__equipe r" aria-label="Integrantes e responsabilidades">
+          <li class="fio"><b>Felipe Carvalho Leal</b><span>API base, simulação, SPA base, implantação · condução</span></li>
+          <li><b>Luan Amaro dos Santos Aragão</b><span>Autorização, diagnóstico, CI</span></li>
+          <li><b>Nayara Oliveira Santos</b><span>Vocabulários, auditoria</span></li>
+          <li><b>Péricles dos Santos Leite</b><span>Datasets, backup e restauração</span></li>
+          <li><b>Raíssa Cavalcante de Albuquerque Bitencurte</b><span>Regras, tratamento</span></li>
+        </ul>
+        <div class="capa__meta r">
+          <div><small>Repositório</small><p data-dado="repositorio"></p></div>
+          <div><small>Versão demonstrada</small><p><span data-dado="versao"></span> · <span data-dado="commit"></span></p></div>
+          <div data-se-dado="data"><small>Data</small><p data-dado="data"></p></div>
+          <div><small>Equipe</small><p>P2611 · Prof.ª Dr.ª Adicinéia A. Oliveira</p></div>
+        </div>
+      </div>
+      <div class="capa__planilha" aria-hidden="true">
+        <table class="planilha r">
+          <caption>atendimentos.csv · sintético</caption>
+          <thead><tr><th>id</th><th>sexo</th><th>idade</th><th>cid</th><th>município</th></tr></thead>
+          <tbody>
+            <tr><td>A001</td><td>F</td><td>34</td><td>J18.9</td><td>Aracaju</td></tr>
+            <tr><td>A002</td><td>M</td><td>45</td><td>I10</td><td>Lagarto</td></tr>
+            <tr><td>A003</td><td class="f f-com">␣</td><td>29</td><td>E11.9</td><td>Itabaiana</td></tr>
+            <tr><td>A004</td><td>F</td><td class="f f-val">130</td><td>J45.9</td><td>Aracaju</td></tr>
+            <tr><td class="f f-uni">A002</td><td>M</td><td>45</td><td>I10</td><td>Lagarto</td></tr>
+          </tbody>
+        </table>
+        <div class="indic r">
+          <div style="--k:#a785e8"><small>Unicidade</small><b>91,67%</b><span>22 / 24</span></div>
+          <div style="--k:#f0b150"><small>Completude</small><b>87,50%</b><span>21 / 24</span></div>
+          <div style="--k:#5ca6d6"><small>Validade</small><b>87,50%</b><span>21 / 24</span></div>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+Boa tarde. Somos a equipe P2611 e vamos apresentar o DataQualiSUS, uma aplicação web para avaliar e tratar a qualidade de datasets de saúde.
+
+Eu sou o Felipe e vou conduzir a apresentação. Cada colega vai apresentar a parte que construiu: o Luan, a autorização e o diagnóstico; a Nayara, os vocabulários e a auditoria; o Péricles, os datasets e a operação; e a Raíssa, as regras e o tratamento.
+
+A versão demonstrada e o commit estão aqui embaixo, e é exatamente essa versão que vocês vão ver rodando.
+
+Ponte: Primeiro, o problema que motivou o projeto.
+
+Nota: Tempo alvo: 30 s. Apontar a planilha à direita: cada cor é uma dimensão de qualidade, e essas cores se repetem no deck todo.
+    </script>
+  </section>
+
+  <!-- 2. PROBLEMA -->
+  <section class="slide" data-title="Problema e público" data-section="1 · Problema" data-quem="Felipe" data-tempo="30" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Problema, contexto e público-alvo</span>
+      <h2 class="titulo r">Qualidade de dados de saúde avaliada <mark>à mão</mark> gera decisões com dados pouco confiáveis</h2>
+      <div class="dupla r">
+        <div class="col">
+        <table class="tabela">
+          <caption>Antes × com o DataQualiSUS</caption>
+          <thead><tr><th scope="col">Antes</th><th scope="col">Com o produto</th></tr></thead>
+          <tbody>
+            <tr><td>Conferência manual, cada analista com seu critério</td><td>Regras visuais reutilizáveis, iguais para todos os CSVs</td></tr>
+            <tr><td>Correção direto no arquivo, sem volta</td><td>Simulação com prévia; original nunca é alterado</td></tr>
+            <tr><td>Sem registro de quem mudou o quê</td><td>Nova versão + extrato de auditoria na mesma transação</td></tr>
+            <tr><td>"Os dados estão bons?" sem medida</td><td>Três indicadores com numerador, denominador e cobertura</td></tr>
+          </tbody>
+        </table>
+        <p class="nota">Evidência (P1 §2.3): revisão de 78 estudos sobre sistemas de informação em saúde brasileiros aponta falta de padronização na avaliação de qualidade. Só dados sintéticos ou abertos, nenhum dado de paciente.</p>
+        </div>
+        <div class="col">
+          <div class="card card--topo c-val"><span class="card__k">Opera</span><b>Analista de dados em saúde</b><p>Importa CSVs, configura regras, simula e confirma tratamentos.</p></div>
+          <div class="card card--topo c-uni"><span class="card__k">Consome</span><b>Gestor em saúde</b><p>Consulta indicadores e exporta o diagnóstico em PDF ou XLSX.</p></div>
+          <div class="card card--topo c-com"><span class="card__k">Audita</span><b>Equipe técnica</b><p>Consulta e exporta o extrato de cada tratamento.</p></div>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+O problema: analistas e gestores de saúde avaliam a qualidade dos dados de forma manual e sem padrão. Duplicidades, campos vazios e valores inválidos passam, e o gestor decide com base em relatórios pouco confiáveis.
+
+A ferramenta tem três públicos: o analista, que opera; o gestor, que consome os indicadores; e a equipe técnica, que audita.
+
+A tabela resume a mudança: regras iguais para todos os arquivos, prévia antes de alterar, histórico e auditoria, e três indicadores medidos.
+
+Ponte: A Nayara mostra o que, desse escopo, foi entregue.
+
+Nota: Tempo alvo: 30 s. Não ler a tabela; apontar só as duas primeiras linhas.
+    </script>
+  </section>
+
+  <!-- 3. ESCOPO -->
+  <section class="slide" data-title="Escopo e requisitos entregues" data-section="1 · Escopo" data-quem="Nayara" data-tempo="60" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Escopo, requisitos e entregas</span>
+      <h2 class="titulo r">Os sete requisitos funcionais do MVP foram <mark>entregues e testados</mark></h2>
+      <div class="dupla dupla--60 r">
+        <table class="tabela tabela--compacta">
+          <caption>Requisito → critério de aceite verificado por teste automatizado</caption>
+          <thead><tr><th scope="col">RF</th><th scope="col">Funcionalidade</th><th scope="col">Aceite</th><th scope="col">Situação</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">RF001</th><td>Manter datasets CSV (versões, exclusão lógica)</td><td><code>CT001</code></td><td><span class="tag ok">entregue</span></td></tr>
+            <tr><th scope="row">RF002</th><td>Regras visuais e conjuntos, catálogo fechado</td><td><code>CT002</code></td><td><span class="tag ok">entregue</span></td></tr>
+            <tr><th scope="row">RF003</th><td>Simular sem alterar, limite de 60 s</td><td><code>CT003</code></td><td><span class="tag ok">entregue</span></td></tr>
+            <tr><th scope="row">RF004</th><td>Aplicar tratamento confirmado (atômico)</td><td><code>CT004</code></td><td><span class="tag ok">entregue</span></td></tr>
+            <tr><th scope="row">RF005</th><td>Diagnóstico com 3 indicadores, PDF e XLSX</td><td><code>CT005</code></td><td><span class="tag ok">entregue</span></td></tr>
+            <tr><th scope="row">RF006</th><td>Extrato de auditoria só de inserção, PDF</td><td><code>CT006</code></td><td><span class="tag ok">entregue</span></td></tr>
+            <tr><th scope="row">RF007</th><td>Autenticação e perfis</td><td><code>CT007</code></td><td><span class="tag ok">entregue</span></td></tr>
+          </tbody>
+        </table>
+        <div class="col">
+          <div class="card"><span class="card__k">Critérios de qualidade (RNF)</span>
+            <ul class="lista lista--menor">
+              <li><strong>Integridade:</strong> falha não deixa versão sem extrato</li>
+              <li><strong>Segurança:</strong> toda rota protegida nega sem sessão ou permissão</li>
+              <li><strong>Flexibilidade:</strong> 3 CSVs diferentes sem mudar código</li>
+              <li><strong>Saída:</strong> célula vinda do CSV nunca vira fórmula</li>
+            </ul>
+          </div>
+          <div class="card c-erro"><span class="card__k">Fora do escopo desta versão</span>
+            <ul class="lista lista--menor">
+              <li>Dados reais de pacientes; uso clínico</li>
+              <li>Formatos além de CSV; comparação histórica</li>
+              <li>Administração de contas; vocabulários além da CID-10</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+O escopo do MVP são sete requisitos funcionais, e os sete foram entregues. Cada um tem um caso de teste de aceite, do CT001 ao CT007, que roda automaticamente contra um banco real.
+
+Além do que o sistema faz, definimos critérios de qualidade mensuráveis. Os principais: uma falha nunca deixa uma versão sem o seu extrato de auditoria; toda rota protegida nega acesso sem sessão ou permissão; três CSVs com estruturas diferentes são avaliados sem mudar o código; e nenhum valor vindo do CSV vira fórmula na planilha exportada.
+
+Fica fora desta versão: dados reais de pacientes, outros formatos além de CSV, comparação histórica e administração de contas.
+
+Ponte: O Felipe explica com que tecnologias isso foi construído.
+
+Nota: Tempo alvo: 1 min. Na defesa, a Nayara responde por RF006 (auditoria) e RN02 (vocabulários).
+    </script>
+  </section>
+
+  <!-- 4. TECNOLOGIAS -->
+  <section class="slide" data-title="Tecnologias e justificativas" data-section="2 · Tecnologias" data-quem="Felipe" data-tempo="40" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Tecnologias, finalidade e justificativa · ADR-001</span>
+      <h2 class="titulo r">Uma linguagem de ponta a ponta, <mark>escolhida pelos requisitos</mark></h2>
+      <table class="tabela tabela--compacta r">
+        <thead><tr><th scope="col">Camada</th><th scope="col">Escolha</th><th scope="col">Por quê</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Interface</th><td>React 19 · Vite · TanStack Query · Untitled UI (React Aria)</td><td>Componentes acessíveis prontos; cache e revalidação dos dados da API</td></tr>
+          <tr><th scope="row">API</th><td>Node.js 22 · NestJS · TypeScript estrito</td><td>Módulos e injeção de dependência; mesma linguagem no front e no back</td></tr>
+          <tr><th scope="row">Simulação</th><td><code>worker_threads</code> em pool</td><td>Isola o cálculo e permite cancelar de verdade aos 60 s (ADR-008)</td></tr>
+          <tr><th scope="row">Dados</th><td>PostgreSQL 16 · <code>csv-parse</code> em fluxo</td><td>Transações, gatilhos de imutabilidade, papel sem UPDATE/DELETE</td></tr>
+          <tr><th scope="row">Segurança e saída</th><td>bcrypt · sessão no servidor · PDFKit · ExcelJS</td><td>Logout que revoga de fato; células gravadas como texto</td></tr>
+          <tr><th scope="row">Qualidade e entrega</th><td>Jest · Supertest · Vitest · Playwright · Docker · GitHub Actions</td><td>Testes contra banco e navegador reais; imagem reproduzível</td></tr>
+        </tbody>
+      </table>
+      <p class="faixa r"><strong>Alternativa rejeitada:</strong> Python/Django no back e React no front (bom para dados, mas duas linguagens e dois ecossistemas de teste para uma equipe de cinco). Java/Spring foi descartado pelo esforço inicial.</p>
+    </div>
+    <script type="text/plain" class="fala">
+A pilha foi escolhida a partir dos requisitos. TypeScript no front e no back, para a equipe trabalhar numa linguagem só.
+
+Três escolhas pesam mais. Worker threads, porque o requisito pede cancelar a simulação aos 60 segundos, e só uma thread separada permite interromper o cálculo de verdade. PostgreSQL, por causa das transações e dos gatilhos que impedem alterar versões e auditoria. E sessão no servidor em vez de JWT, porque o logout precisa invalidar a sessão imediatamente.
+
+A alternativa que rejeitamos foi Python com Django: boa para dados, mas com duas linguagens e dois ecossistemas de teste.
+
+Ponte: O Péricles mostra como essas peças se encaixam na arquitetura.
+
+Nota: Tempo alvo: 40 s. Não ler a tabela linha a linha.
+    </script>
+  </section>
+
+  <!-- 5. ARQUITETURA -->
+  <section class="slide" data-title="Arquitetura" data-section="2 · Arquitetura" data-quem="Péricles" data-tempo="70" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Arquitetura e modelo de design · C4 nível 2</span>
+      <h2 class="titulo r">Cliente-servidor com <mark>monólito modular</mark> e arquivo original imutável</h2>
+      <div class="dupla dupla--60 r">
+        <figure>
+          <svg class="diagrama" viewBox="0 0 760 420" role="img" aria-labelledby="dg-t dg-d">
+            <title id="dg-t">Diagrama de contêineres do DataQualiSUS</title>
+            <desc id="dg-d">O navegador acessa por HTTPS um proxy. A raiz vai para a SPA React e o caminho /api vai para a API NestJS. A API usa o PostgreSQL 16 para metadados, versões e auditoria, e um volume de arquivos CSV imutáveis nomeados pelo SHA-256. Serviços auxiliares de migração e manutenção atuam sobre o banco e o volume.</desc>
+            <defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#35443c"/></marker></defs>
+            <g class="no"><rect x="10" y="165" width="130" height="90" rx="6"/><text class="tit" x="75" y="198" text-anchor="middle">Navegador</text><text class="sub" x="75" y="218" text-anchor="middle">analista · gestor</text><text class="sub" x="75" y="235" text-anchor="middle">equipe técnica</text></g>
+            <g class="no"><rect x="185" y="165" width="130" height="90" rx="6"/><text class="tit" x="250" y="198" text-anchor="middle">Proxy HTTPS</text><text class="sub" x="250" y="218" text-anchor="middle">TLS · mesmo domínio</text><text class="sub" x="250" y="235" text-anchor="middle">para SPA e API</text></g>
+            <g class="no"><rect x="370" y="40" width="190" height="80" rx="6"/><text class="tit" x="465" y="72" text-anchor="middle">SPA React 19</text><text class="sub" x="465" y="92" text-anchor="middle">telas T00–T07, estáticas</text></g>
+            <g class="no no--forte"><rect x="370" y="160" width="190" height="130" rx="6"/><text class="tit" x="465" y="190" text-anchor="middle">API NestJS</text><text class="sub" x="465" y="212" text-anchor="middle">auth · datasets · rules</text><text class="sub" x="465" y="230" text-anchor="middle">simulations · treatments</text><text class="sub" x="465" y="248" text-anchor="middle">audit · diagnostics</text><text class="sub" x="465" y="272" text-anchor="middle">pool de worker_threads</text></g>
+            <g class="no no--dado"><rect x="600" y="150" width="150" height="90" rx="6"/><text class="tit" x="675" y="180" text-anchor="middle">PostgreSQL 16</text><text class="sub" x="675" y="200" text-anchor="middle">metadados, versões</text><text class="sub" x="675" y="217" text-anchor="middle">auditoria só inserção</text></g>
+            <g class="no no--dado"><rect x="600" y="275" width="150" height="80" rx="6"/><text class="tit" x="675" y="305" text-anchor="middle">Volume de CSVs</text><text class="sub" x="675" y="325" text-anchor="middle">imutáveis · SHA-256</text></g>
+            <g class="no no--aux"><rect x="370" y="330" width="190" height="70" rx="6"/><text class="tit" x="465" y="358" text-anchor="middle">migracao · manutencao</text><text class="sub" x="465" y="378" text-anchor="middle">sessões vencidas, órfãos</text></g>
+            <path class="lig" d="M140 210 H183"/>
+            <path class="lig" d="M315 195 C340 195 340 80 368 80"/><text class="rot" x="322" y="118">/</text>
+            <path class="lig" d="M315 225 H368"/><text class="rot" x="328" y="245">/api</text>
+            <path class="lig" d="M560 200 H598"/><text class="rot" x="565" y="192">SQL</text>
+            <path class="lig" d="M560 265 C580 265 580 315 598 315"/>
+            <path class="lig lig--aux" d="M560 365 C585 365 585 225 598 222"/>
+            <path class="lig lig--aux" d="M560 380 C590 380 595 345 598 340"/>
+          </svg>
+        </figure>
+        <div class="col">
+          <div class="card card--topo mini"><span class="card__k">ADR-003 · Armazenamento</span><b>Cada versão é um CSV imutável nomeado pelo SHA-256</b><p>O banco guarda só metadados. Integridade conferível pelo hash.</p></div>
+          <div class="card card--topo mini"><span class="card__k">ADR-004 · Transação única</span><b>Versão nova e extrato de auditoria: os dois ou nenhum</b><p>Simulação bloqueada com <code>FOR UPDATE</code> contra dupla aplicação.</p></div>
+          <p class="faixa c-com mini"><strong>Trade-off:</strong> o CSV é gravado antes do commit; se a transação falha, sobra um órfão, coletado por rotina agendada. Rejeitado: linhas em JSONB.</p>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+A arquitetura é cliente-servidor. O navegador fala com um proxy HTTPS, que entrega a SPA e encaminha o caminho barra api para a API NestJS. SPA e API ficam no mesmo domínio, então o cookie de sessão funciona sem CORS.
+
+A API é um monólito modular: um módulo por responsabilidade, autenticação, datasets, regras, simulações, tratamentos, auditoria e diagnóstico. Escolhemos monólito porque a equipe é pequena e o volume é acadêmico; microsserviços só trariam rede e implantação a mais.
+
+As duas decisões que mais pesam são de integridade. Primeira: cada versão do dataset é um arquivo CSV que nunca é alterado, nomeado pelo seu hash SHA-256. Segunda: a nova versão e o extrato de auditoria são gravados na mesma transação; ou entram os dois, ou nenhum.
+
+O preço: o arquivo é gravado antes do commit, então uma falha pode deixar um arquivo órfão. Aceitamos esse risco e agendamos uma rotina que coleta os órfãos.
+
+Ponte: A Raíssa mostra as decisões de design dentro do módulo de regras.
+
+Mostre: Seguir o caminho no diagrama com o dedo: navegador, proxy, API, banco e volume.
+
+Nota: Tempo alvo: 1 min 10 s. Na defesa: backup e restauração levam banco e CSVs juntos (ensaiado em 30/11).
+    </script>
+  </section>
+
+  <!-- 6. PADRÕES -->
+  <section class="slide" data-title="Princípios e padrões" data-section="2 · Design" data-quem="Raíssa" data-tempo="70" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Princípios e padrões adotados · ADR-002</span>
+      <h2 class="titulo r">Acrescentar um operador mexeu em <mark>um arquivo</mark> de produção</h2>
+      <div class="dupla r">
+        <div class="col">
+          <figure class="codigo" aria-label="Trecho do registro de operadores com o operador começa com">
+<figcaption>back/src/rules/motor/registro-operadores.ts</figcaption><span class="c">// Ensaio CTN006: operador acrescentado só neste registro.</span>
+<span class="k">COMECA_COM</span>: {
+  codigo: <span class="s">'COMECA_COM'</span>,
+  rotulo: <span class="s">'começa com'</span>,
+  tipos: [TipoColuna.TEXTO],
+  parametro: <span class="s">'CONSTANTE'</span>,
+  avaliar: (valor, _tipo, parametros) =&gt;
+    !estaVazio(valor) &amp;&amp;
+    valor.startsWith(String(parametros.constante)),
+},</figure>
+          <p class="nota">Ensaio CTN006: 1 arquivo de produção, 10 linhas; regressão CT001–CT007 aprovada; a tela recebeu o operador pelo catálogo da API, sem mudança no front.</p>
+        </div>
+        <div class="col">
+          <div class="card card--topo mini c-uni"><span class="card__k">Aberto/fechado · registro</span><b>Motor de regras lê operadores e ações de registros</b><p>Regra é JSON validado; não há <code>eval</code> nem SQL gerado a partir dela (RNF005).</p></div>
+          <div class="card card--topo mini c-val"><span class="card__k">Observador</span><b>NotificadorRevisaoConjunto</b><p>Ao revisar um conjunto, simulações antigas são invalidadas sem o módulo de regras depender do de simulações: quebrou a dependência circular.</p></div>
+          <div class="card card--topo mini c-com"><span class="card__k">Camadas · GRASP Controller</span><b>Controller → Service → Repository</b><p>SQL parametrizado sem ORM. Sobreengenharia evitada: sem motor de regras de terceiros nem linguagem de regras própria.</p></div>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+No módulo de regras, a decisão central foi um motor declarativo. Cada regra é um JSON validado, e o motor interpreta esse JSON consultando um registro de operadores e um registro de ações. Não existe eval nem SQL gerado a partir da regra, o que fecha a porta para injeção.
+
+O registro deixa o motor aberto para extensão e fechado para modificação. Testamos isso no ensaio CTN006: para acrescentar o operador "começa com", mudamos só este arquivo, com dez linhas. Os testes de aceite todos passaram, e a tela recebeu o operador pela API, sem mudança no front.
+
+Usamos também o padrão observador: quando um conjunto de regras é revisado, as simulações antigas precisam ser invalidadas. Com um notificador, o módulo de regras avisa sem depender do módulo de simulações, e isso eliminou uma dependência circular.
+
+O cuidado foi não exagerar: avaliamos um motor de regras de terceiros e preferimos um catálogo fechado, mais simples de testar.
+
+Ponte: Agora o Felipe abre o sistema para a demonstração ao vivo.
+
+Nota: Tempo alvo: 1 min 10 s. Se perguntarem: o operador entrou na main e ampliou o catálogo da P1 (mudança M07 registrada no P4).
+    </script>
+  </section>
+
+  <!-- 7. DEMONSTRAÇÃO -->
+  <section class="slide" data-title="Demonstração ao vivo" data-section="3 · Demonstração" data-quem="Todos" data-tempo="300" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Momento central · demonstração funcional</span>
+      <h2 class="titulo r">Do CSV importado ao <mark>extrato de auditoria</mark></h2>
+      <ol class="passos r" aria-label="Roteiro da demonstração">
+        <li><span class="n">D0</span><span class="p"><span class="mono-ini" aria-hidden="true">FC</span>Felipe</span><span>Ambiente de produção, saúde da API e versão</span><span class="r-req">—</span><span class="t">0:20</span></li>
+        <li class="exc"><span class="n">D1</span><span class="p"><span class="mono-ini" aria-hidden="true">LA</span>Luan</span><span>Gestor vê menu reduzido; rota de analista é negada</span><span class="r-req">RF007 · RNF003</span><span class="t">0:40</span></li>
+        <li class="exc"><span class="n">D2</span><span class="p"><span class="mono-ini" aria-hidden="true">PL</span>Péricles</span><span>CSV com cabeçalho duplicado é rejeitado; depois importa o válido</span><span class="r-req">RF001 · RNF005</span><span class="t">0:50</span></li>
+        <li><span class="n">D3</span><span class="p"><span class="mono-ini" aria-hidden="true">RB</span>Raíssa</span><span>Uma regra por dimensão e conjunto associado ao dataset</span><span class="r-req">RF002</span><span class="t">0:50</span></li>
+        <li><span class="n">D4</span><span class="p"><span class="mono-ini" aria-hidden="true">FC</span>Felipe</span><span>Simulação: violações por regra, prévia antes/depois, limite de 60 s</span><span class="r-req">RF003</span><span class="t">0:40</span></li>
+        <li><span class="n">D5</span><span class="p"><span class="mono-ini" aria-hidden="true">RB</span>Raíssa</span><span>Confirmação explícita e nova versão v2</span><span class="r-req">RF004</span><span class="t">0:30</span></li>
+        <li><span class="n">D6</span><span class="p"><span class="mono-ini" aria-hidden="true">NS</span>Nayara</span><span>Equipe técnica: extrato v1 → v2 em PDF</span><span class="r-req">RF006</span><span class="t">0:30</span></li>
+        <li><span class="n">D7</span><span class="p"><span class="mono-ini" aria-hidden="true">LA</span>Luan</span><span>Gestor: 91,67% · 87,50% · 87,50% e exportação XLSX/PDF</span><span class="r-req">RF005 · RNF005</span><span class="t">0:40</span></li>
+      </ol>
+      <p class="nota r">Ambiente: <span data-dado="ambiente"></span> · <code>atendimentos.csv</code> sintético, 24 registros · três perfis · em vermelho, cenários de exceção</p>
+    </div>
+    <script type="text/plain" class="fala">
+Vamos para o sistema rodando. Este é o ambiente de produção, e esta é a resposta da rota de saúde: API ok e banco disponível. A versão é a da capa.
+
+O roteiro está na tela: cada um demonstra a parte que construiu. Os passos em vermelho são cenários de exceção, que mostram o sistema recusando o que deve recusar.
+
+Mostre: D0, Felipe: abrir o site e /api/saude. D1, Luan: gestor, menu reduzido e rota de analista negada; depois entrar como analista. D2, Péricles: CSV com cabeçalho duplicado rejeitado, depois atendimentos.csv importado com SHA-256. D3, Raíssa: três regras (Sexo informado, Atendimento sem repetição, Idade entre 0 e 120) e conjunto. D4, Felipe: simular e mostrar a prévia. D5, Raíssa: marcar "Revisei…" e aplicar. D6, Nayara: equipe técnica, extrato em PDF. D7, Luan: gestor, diagnóstico e exportação.
+
+Ponte: Encerrada a demonstração, o Luan mostra as evidências de que isso funciona além do caminho feliz.
+
+Nota: Tempo total: 5 min. Deixar as três sessões já abertas em abas. Se a rede cair, Felipe anuncia a gravação de contingência.
+    </script>
+  </section>
+
+  <!-- 8. TESTES -->
+  <section class="slide" data-title="Verificação e testes" data-section="4 · Evidências" data-quem="Luan" data-tempo="80" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Verificação, validação e qualidade do código</span>
+      <h2 class="titulo r">595 testes automatizados, <mark>contra banco e navegador reais</mark></h2>
+      <div class="metricas r">
+        <div class="metrica"><b>376</b><span>unitários do back (Jest)</span></div>
+        <div class="metrica c-val"><b>112</b><span>integração com PostgreSQL 16 real</span></div>
+        <div class="metrica c-uni"><b>107</b><span>do front (Vitest + Testing Library)</span></div>
+        <div class="metrica c-com"><b>2</b><span>navegadores no e2e T00–T07 (Chromium, Firefox)</span></div>
+      </div>
+      <div class="dupla r">
+        <div class="card"><span class="card__k">Normal, limite e falha</span>
+          <ul class="lista lista--menor">
+            <li><strong>Limite:</strong> 10.000.000 bytes aceito; +1 byte recusado</li>
+            <li><strong>Falha injetada:</strong> versão e extrato desfeitos juntos; SHA-256 igual</li>
+            <li><strong>Segurança:</strong> todas as rotas dão 401/403 sem sessão ou perfil</li>
+            <li><strong>Carga:</strong> 16 simulações de 100 mil registros, a mais lenta em 5,42 s</li>
+            <li><strong>Gabarito:</strong> zero falsos positivos e negativos em 3 CSVs</li>
+          </ul>
+        </div>
+        <div class="card"><span class="card__k">Qualidade medida no CI</span>
+          <ul class="lista lista--menor">
+            <li><strong>Cobertura</strong> do back 73,6% → 82,1% (mínimo 80% reprova o job)</li>
+            <li><strong>Complexidade</strong> máxima 34 → 14 após refatorar a validação de regras</li>
+            <li><strong>Duplicação</strong> 0,38% (limite 3%) · <code>npm audit</code> bloqueante</li>
+            <li><strong>Não provam:</strong> eficácia em dados reais nem usabilidade com usuário</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+As evidências. São 595 testes automatizados: 376 unitários no back, 112 de integração que sobem a aplicação inteira contra um PostgreSQL real, e 107 no front. O fluxo que vocês acabaram de ver também roda sozinho no Playwright, no Chromium e no Firefox.
+
+Não testamos só o caminho feliz. O arquivo no limite exato de 10 milhões de bytes é aceito, e com um byte a mais é recusado. Uma falha injetada no meio do tratamento desfaz versão e extrato juntos. Todas as rotas protegidas negam acesso sem sessão ou com perfil errado. E 16 simulações simultâneas de cem mil registros terminaram, a mais lenta em 5,4 segundos, muito abaixo dos 60.
+
+A qualidade do código é medida e bloqueia o CI: cobertura mínima de 80%, complexidade máxima 15 e duplicação até 3%. O exemplo concreto: a função de validação de regras tinha complexidade 34; foi quebrada em funções menores, e o máximo do projeto caiu para 14.
+
+E o que os testes não provam: os dados são sintéticos, então não demonstram eficácia em bases reais, e a usabilidade não foi validada com usuários.
+
+Ponte: A Nayara mostra como tudo isso fica rastreável no repositório.
+
+Nota: Tempo alvo: 1 min 20 s. Link do CI do back pronto em outra aba. A refatoração de complexidade é o commit 7f02cdc (Felipe); a cobertura mínima e o npm audit no CI são do Luan (3eebea6).
+    </script>
+  </section>
+
+  <!-- 9. REPOSITÓRIO -->
+  <section class="slide" data-title="Repositório e rastreabilidade" data-section="4 · Evidências" data-quem="Nayara" data-tempo="50" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Gerência de configuração e colaboração</span>
+      <h2 class="titulo r">Do requisito ao teste, <mark>pelo histórico do Git</mark></h2>
+      <ol class="cadeia r" aria-label="Exemplo de rastreio do RF006">
+        <li><small>Requisito</small><code>RF006 · auditoria</code></li>
+        <li class="seta" aria-hidden="true">→</li>
+        <li><small>Branch</small><code>nayara-santos/f5-auditoria</code></li>
+        <li class="seta" aria-hidden="true">→</li>
+        <li><small>Commit</small><code>e0c1251 feat(audit)</code></li>
+        <li class="seta" aria-hidden="true">→</li>
+        <li><small>Merge</small><code>0fb701d (F5 / RF006)</code></li>
+        <li class="seta" aria-hidden="true">→</li>
+        <li><small>Teste</small><code>ct006-auditoria</code></li>
+      </ol>
+      <div class="dupla r">
+        <div class="card"><span class="card__k">Processo</span>
+          <ul class="lista lista--menor">
+            <li>Branch por funcionalidade: <code>&lt;autor&gt;/fNN-…</code> e <code>feat/…</code></li>
+            <li>Conventional Commits em português, com escopo do módulo</li>
+            <li>Merge na <code>main</code> citando funcionalidade e requisito</li>
+            <li>Commits por autor: Felipe 23 · Luan 15 · Péricles 12 · Raíssa 12 · Nayara 10</li>
+          </ul>
+        </div>
+        <div class="card c-erro"><span class="card__k">Lacunas assumidas</span>
+          <ul class="lista lista--menor">
+            <li>Sem pull requests e sem issues: revisão por merges cruzados e pelos documentos</li>
+            <li><code>main</code> sem proteção de branch</li>
+            <li>Versão identificada: <span data-dado="versao"></span> no commit <span data-dado="commit"></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+O repositório segue um fluxo simples e rastreável: uma branch por funcionalidade, commits no padrão Conventional Commits e um merge na main que cita a funcionalidade e o requisito.
+
+Um exemplo com a minha parte: o requisito RF006, de auditoria, foi feito na branch nayara-santos barra f5-auditoria; o commit e0c1251 implementou; o merge registra F5 e RF006; e o teste ct006 verifica. Dá para seguir do requisito até o teste só pelo histórico.
+
+Também temos lacunas: não usamos pull requests nem issues, então a revisão foi feita por merges cruzados e pela revisão dos documentos, e a main não tinha proteção. Numa próxima versão, a integração seria só por pull request com CI verde.
+
+Ponte: O Felipe mostra o pipeline e os ambientes.
+
+Nota: Tempo alvo: 50 s. Ter o histórico do GitHub (ou git log --graph) aberto para mostrar o merge 0fb701d.
+    </script>
+  </section>
+
+  <!-- 10. PIPELINE -->
+  <section class="slide" data-title="Pipeline, ambientes e release" data-section="4 · Evidências" data-quem="Felipe" data-tempo="50" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Pipeline, ambientes e release</span>
+      <h2 class="titulo r">Cada push na main passa por <mark>três workflows</mark></h2>
+      <table class="tabela tabela--compacta r">
+        <thead><tr><th scope="col">Workflow</th><th scope="col">Etapas</th><th scope="col">Última execução</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>back</code></th><td><div class="esteira"><span>audit</span><i>→</i><span>lint</span><i>→</i><span>tipos</span><i>→</i><span>build</span><i>→</i><span>cobertura</span><i>→</i><span>qualidade</span><i>→</i><span>integração</span></div></td><td data-ci="back"></td></tr>
+          <tr><th scope="row"><code>front</code></th><td><div class="esteira"><span>audit</span><i>→</i><span>lint</span><i>→</i><span>tipos</span><i>→</i><span>cobertura</span><i>→</i><span>build</span></div></td><td data-ci="front"></td></tr>
+          <tr><th scope="row"><code>front · e2e</code></th><td><div class="esteira"><span>navegadores</span><i>→</i><span>Playwright T00–T07</span><i>→</i><span>conferência PDF/XLSX</span></div></td><td data-ci="e2e"></td></tr>
+          <tr><th scope="row"><code>imagens</code></th><td><div class="esteira"><span>Docker back</span><span>front</span><span>nginx</span><i>→</i><span>GHCR na tag v*</span></div></td><td data-ci="imagens"></td></tr>
+        </tbody>
+      </table>
+      <div class="g3 r">
+        <div class="card"><span class="card__k">Ambientes</span><p>Dev: Compose com PostgreSQL 16 · Teste: CI com banco efêmero · Produção: <span data-dado="dominio"></span></p></div>
+        <div class="card"><span class="card__k">Segredos e operação</span><p><code>.env</code> fora do Git; papel do banco sem UPDATE/DELETE; logs estruturados com correlação; <code>/api/saude</code> 200/503</p></div>
+        <div class="card"><span class="card__k">Recuperação</span><p>Backup conjunto de banco e CSVs com SHA256SUMS; restauração ensaiada em 30/11; migrações só avançam</p></div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+Cada push na main dispara três workflows. O do back audita dependências, roda lint, tipos, build, testes com cobertura mínima, a medição de qualidade e a integração com banco real. O do front faz o mesmo para a interface e depois roda o ensaio ponta a ponta. O terceiro constrói as imagens Docker e, quando publicamos uma tag, envia ao registro do GitHub.
+
+O status está na tabela sem maquiagem. [Ler a linha vermelha, se houver.]
+
+Temos três ambientes: desenvolvimento com Docker Compose, teste no CI com banco efêmero, e produção, onde rodou a demonstração. Segredos ficam fora do Git, a API usa um papel de banco sem UPDATE nem DELETE, os logs são estruturados, e o backup de banco e arquivos foi restaurado num ensaio real.
+
+Ponte: O Péricles apresenta as limitações e a dívida técnica.
+
+Nota: Tempo alvo: 50 s. Atualizar DADOS.ci antes do dia. Em 30/11, o job e2e falhava na instalação dos navegadores (o ensaio passa localmente): diga isso, não esconda.
+    </script>
+  </section>
+
+  <!-- 11. RISCOS -->
+  <section class="slide c-com" data-title="Riscos, limitações e dívida" data-section="5 · Conclusão" data-quem="Péricles" data-tempo="50" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Riscos, limitações e dívida técnica</span>
+      <h2 class="titulo r">O que <mark>ainda não</mark> está provado, em ordem de prioridade</h2>
+      <table class="tabela tabela--compacta r">
+        <thead><tr><th scope="col">Prioridade</th><th scope="col">Item</th><th scope="col">Impacto</th><th scope="col">Tratamento</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="tag falha">alta</span></th><td>Só dados sintéticos rotulados</td><td>Sem prova de eficácia em bases reais</td><td>Validar com base aberta, de origem e licença documentadas</td></tr>
+          <tr><th scope="row"><span class="tag falha">alta</span></th><td>Job e2e do CI do front</td><td>Regressão de interface só detectada localmente</td><td>Corrigir a instalação dos navegadores no runner</td></tr>
+          <tr><th scope="row"><span class="tag aviso">média</span></th><td>Usabilidade sem walkthrough (CTN004)</td><td>Compreensão da prévia não validada</td><td>Sessão guiada com analista, registrada</td></tr>
+          <tr><th scope="row"><span class="tag aviso">média</span></th><td>Sem PR, issues, LICENSE e proteção da main</td><td>Revisão sem evidência formal</td><td>Integrar só por PR com CI verde</td></tr>
+          <tr><th scope="row"><span class="tag ok">baixa</span></th><td>API em instância única (pool no processo)</td><td>Escala limitada</td><td>Fila externa se a espera passar de 30 s</td></tr>
+        </tbody>
+      </table>
+      <p class="faixa r"><strong>Risco aceito conscientemente:</strong> o acesso administrativo ao banco não passa pela auditoria da aplicação. Mitigação: banco sem porta publicada, SSH restrito e registro manual de cada intervenção.</p>
+    </div>
+    <script type="text/plain" class="fala">
+Transparência sobre o que ainda falta. A limitação mais importante: todos os resultados foram validados com dados sintéticos que nós mesmos rotulamos. Eles provam que o sistema faz o que especificamos, mas não que funciona igual em bases reais e mais sujas. O próximo passo é validar com uma base aberta.
+
+Também na prioridade alta: o job de ponta a ponta no CI do front, que precisa voltar a rodar lá e não só nas nossas máquinas.
+
+Na prioridade média: o teste de usabilidade com um analista não foi registrado, e o processo de repositório precisa de pull requests e proteção da main.
+
+E há um risco que aceitamos de propósito: quem tem acesso administrativo ao banco consegue alterar dados fora da auditoria. Mitigamos com banco sem porta publicada, SSH restrito e registro de cada intervenção.
+
+Ponte: O Felipe fecha com os resultados.
+
+Nota: Tempo alvo: 50 s. Se o e2e do CI já estiver verde, trocar essa linha por "resolvido em [data]".
+    </script>
+  </section>
+
+  <!-- 12. RESULTADOS -->
+  <section class="slide" data-title="Resultados e conclusão" data-section="5 · Conclusão" data-quem="Felipe" data-tempo="70" aria-roledescription="slide">
+    <div class="slide__miolo topo-pilha">
+      <span class="kicker r">Resultados e evidências de entrega</span>
+      <h2 class="titulo r">A versão pode ser entregue? <mark>Sim, com ressalvas</mark></h2>
+      <div class="dupla dupla--60 r">
+        <table class="tabela">
+          <caption>Resultados demonstrados</caption>
+          <tbody>
+            <tr><th scope="row">Requisitos</th><td>RF001–RF007 entregues e demonstrados</td><td><span class="tag ok">7/7</span></td></tr>
+            <tr><th scope="row">Aceite</th><td>CA001–CA007 verificados por CT001–CT007</td><td><span class="tag ok">7/7</span></td></tr>
+            <tr><th scope="row">Qualidade</th><td>Cenários C1–C6 do ATAM atendidos</td><td><span class="tag ok">6/6</span></td></tr>
+            <tr><th scope="row">Testes</th><td>595 automatizados + e2e em 2 navegadores</td><td><span class="tag ok">0 falhas</span></td></tr>
+            <tr><th scope="row">Entrega</th><td>Produção no ar; P1–P4 e READMEs atualizados</td><td><span class="tag aviso">tag a conferir</span></td></tr>
+          </tbody>
+        </table>
+        <div class="col">
+          <div class="card card--topo"><span class="card__k">Por que sim</span><p>Cada requisito liga implementação, teste automatizado, revisão e versão identificada, rodando em produção com backup ensaiado.</p></div>
+          <div class="card card--topo c-erro"><span class="card__k">Por que com ressalvas</span><p>Dados apenas sintéticos, usabilidade não validada com usuário e e2e fora do CI. Nenhuma bloqueia o uso acadêmico; todas têm tratamento definido.</p></div>
+          <div class="card card--topo c-val"><span class="card__k">Lição principal</span><p>Medir antes de decidir: o ensaio de carga encerrou a discussão sobre fila externa com dados.</p></div>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="fala">
+Para fechar, a pergunta do guia: esta versão atende aos requisitos e pode ser entregue? Nossa resposta é sim, com ressalvas.
+
+Sim, porque os sete requisitos estão entregues e foram demonstrados agora, cada um com teste de aceite automatizado. Os seis cenários de qualidade avaliados no ATAM foram atendidos, e há 595 testes sem falhas. A cadeia está completa: requisito, implementação, teste, revisão, versão identificada e produção com backup ensaiado.
+
+Com ressalvas, porque os dados são só sintéticos, a usabilidade não foi validada com usuários e o ensaio de interface ainda não roda no CI. Nenhuma delas impede o uso acadêmico, e todas têm tratamento definido.
+
+A principal lição foi medir antes de decidir. Obrigado; estamos prontos para as perguntas.
+
+Nota: Tempo alvo: 1 min 10 s. Aqui o cronômetro deve marcar 15:00. Se estiver atrasado, cortar a "lição principal".
+    </script>
+  </section>
+
+  <!-- 13. PERGUNTAS -->
+  <section class="slide slide--fim" data-title="Defesa técnica e perguntas" data-chrome="off" data-quem="Todos" data-tempo="0" aria-roledescription="slide">
+    <div class="fim">
+      <span class="kicker r">Encerramento · defesa técnica</span>
+      <h2 class="display r">Perguntas</h2>
+      <table class="tabela r" style="max-width: calc(var(--u) * 80)">
+        <caption>Quem responde primeiro</caption>
+        <tbody>
+          <tr><th scope="row">Arquitetura, integridade, backup</th><td>Péricles · apoio Felipe</td></tr>
+          <tr><th scope="row">Simulação, pool de workers, implantação</th><td>Felipe · apoio Luan</td></tr>
+          <tr><th scope="row">Sessão, CSRF, perfis, diagnóstico, CI</th><td>Luan · apoio Felipe</td></tr>
+          <tr><th scope="row">Regras, catálogo, tratamento, padrões</th><td>Raíssa · apoio Péricles</td></tr>
+          <tr><th scope="row">Vocabulários, auditoria, rastreabilidade</th><td>Nayara · apoio Raíssa</td></tr>
+        </tbody>
+      </table>
+      <p class="nota r">Repositório: <span data-dado="repositorio"></span> · Versão: <span data-dado="versao"></span> · Relatórios em <code>docs/</code> e P4.</p>
+    </div>
+    <script type="text/plain" class="fala">
+Perguntas prováveis e quem começa a resposta.
+
+Por que esta arquitetura? Péricles: monólito modular para equipe pequena; integridade por CSV imutável e transação única.
+
+Como asseguram rastreabilidade e qualidade? Nayara: branch, commit e merge citando requisito, até o teste; Luan: CI bloqueante com cobertura, complexidade e auditoria de dependências.
+
+O que os testes não comprovam? Luan: eficácia em dados reais e usabilidade.
+
+Como evoluir sem elevar o risco? Raíssa: novo operador só no registro, com regressão; Felipe: migrações só de avanço com backup antes.
+
+Que evidência sustenta liberar a versão? Felipe: a cadeia requisito, teste, versão e produção, com as ressalvas declaradas.
+
+Nota: Este slide não conta nos 15 min.
+    </script>
+  </section>
+
+</main>
+
+<p class="sr-only" aria-live="polite" data-deck-anuncio></p>
+
+<canvas class="tinta tinta--marca" id="marca" aria-hidden="true"></canvas>
+<canvas class="tinta" id="tinta" aria-hidden="true"></canvas>
+<div class="ponteiro" id="ponteiro" aria-hidden="true"></div>
+
+<div class="caneta" id="caneta" role="toolbar" aria-label="Caneta">
+  <button class="cor" type="button" data-cor="#0f6b4f" style="--c:#0f6b4f" aria-label="Verde: aprovado (1)" title="Verde: aprovado (1)"><i></i></button>
+  <button class="cor" type="button" data-cor="#6a3fb5" style="--c:#6a3fb5" aria-label="Violeta: unicidade (2)" title="Violeta: unicidade (2)"><i></i></button>
+  <button class="cor" type="button" data-cor="#8f5200" style="--c:#8f5200" aria-label="Âmbar: completude (3)" title="Âmbar: completude (3)"><i></i></button>
+  <button class="cor" type="button" data-cor="#0b5c86" style="--c:#0b5c86" aria-label="Azul: validade (4)" title="Azul: validade (4)"><i></i></button>
+  <button class="cor" type="button" data-cor="#b3261e" style="--c:#b3261e" aria-label="Vermelho: falha (5)" title="Vermelho: falha (5)"><i></i></button>
+  <hr>
+  <button type="button" data-ferr="hl" aria-label="Marca-texto (H)" title="Marca-texto (H)"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+  <button type="button" data-ferr="borracha" aria-label="Borracha (E)" title="Borracha (E)"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+  <hr>
+  <button class="esp" type="button" data-esp=".2" style="--s:4px" aria-label="Traço fino" title="Traço fino"><i></i></button>
+  <button class="esp" type="button" data-esp=".32" style="--s:7px" aria-label="Traço médio" title="Traço médio"><i></i></button>
+  <button class="esp" type="button" data-esp=".55" style="--s:11px" aria-label="Traço grosso" title="Traço grosso"><i></i></button>
+  <hr>
+  <button type="button" data-desfazer aria-label="Desfazer (Z)" title="Desfazer (Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button type="button" data-limpar aria-label="Limpar este slide (C)" title="Limpar este slide (C)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+  <button type="button" data-limpar-tudo aria-label="Limpar todos os slides" title="Limpar todos os slides"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M10 11v6M14 11v6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+</div>
+
+
+<nav class="navbar" aria-label="Navegação da apresentação">
+  <span class="contador"><em data-deck-atual>1</em><span>/</span><span data-deck-total>1</span></span>
+  <ol class="pontos" data-deck-pontos></ol>
+  <div class="navbar__acoes">
+    <button class="btn-pill" type="button" data-deck-draw aria-pressed="false" title="Caneta (D)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>Caneta</span>
+    </button>
+    <button class="btn-ico" type="button" data-deck-ant aria-label="Slide anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn-ico" type="button" data-deck-prox aria-label="Próximo slide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn-ico" type="button" data-deck-tela aria-label="Tela cheia (F)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</nav>
+<div class="progresso" aria-hidden="true"><span data-deck-progresso></span></div>
+
+<script>
+/* ==========================================================================
+   DADOS que mudam até o dia da apresentação. Conferir antes de apresentar.
+   ci: estado da última execução de cada workflow na main ('ok' | 'falha' | 'pendente')
+   ========================================================================== */
+const DADOS = {
+  repositorio: 'github.com/nayara-santos/DataQualiSUS',
+  versao: 'v1.0.0',
+  commit: '0095d80',
+  data: '',                                   // ex.: '09/12/2026'; vazio esconde o campo
+  ambiente: 'produção em es.felipscarvalho.com.br',
+  dominio: 'es.felipscarvalho.com.br',
+  ci: {
+    back: { estado: 'ok', texto: 'aprovado' },
+    front: { estado: 'ok', texto: 'aprovado' },
+    e2e: { estado: 'falha', texto: 'falha na instalação dos navegadores (30/11)' },
+    imagens: { estado: 'ok', texto: 'aprovado (sem envio: falta tag)' },
+  },
+};
+
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const body = document.body;
+  const slides = [...document.querySelectorAll('#deck .slide')];
+  const total = slides.length;
+
+  /* --------------------------------------------------------------- dados -- */
+  document.querySelectorAll('[data-dado]').forEach((el) => { el.textContent = DADOS[el.dataset.dado] || ''; });
+  document.querySelectorAll('[data-se-dado]').forEach((el) => { if (!DADOS[el.dataset.seDado]) el.hidden = true; });
+  document.querySelectorAll('[data-ci]').forEach((el) => {
+    const c = DADOS.ci[el.dataset.ci] || { estado: 'pendente', texto: 'a conferir' };
+    const s = document.createElement('span');
+    s.className = 'status ' + (c.estado === 'ok' ? 'ok' : c.estado === 'falha' ? 'falha' : 'aviso');
+    s.textContent = c.texto;
+    el.replaceChildren(s);
+  });
+
+  /* ---------------------------------------------------------- navegação -- */
+  const pontosEl = $('[data-deck-pontos]');
+  const atualEl = $('[data-deck-atual]');
+  const progEl = $('[data-deck-progresso]');
+  const secaoEl = $('[data-deck-secao]');
+  const quemEl = $('[data-deck-quem]');
+  const anuncioEl = $('[data-deck-anuncio]');
+  const antBtn = $('[data-deck-ant]');
+  const proxBtn = $('[data-deck-prox]');
+  const drawBtn = $('[data-deck-draw]');
+  const telaBtn = $('[data-deck-tela]');
+
+  $('[data-deck-total]').textContent = total;
+
+  const INICIAIS = { Felipe: 'FC', Luan: 'LA', Nayara: 'NS', 'Péricles': 'PL', 'Raíssa': 'RB', Todos: '5' };
+
+  // início previsto de cada slide (para a janela do apresentador)
+  let acc = 0;
+  const inicioPrevisto = slides.map((s) => { const v = acc; acc += Number(s.dataset.tempo || 0); return v; });
+  const totalPrevisto = acc;
+
+  slides.forEach((s, i) => {
+    s.setAttribute('aria-label', `${i + 1} de ${total}: ${s.dataset.title || ''}`);
+    s.querySelectorAll('.r').forEach((el, k) => el.style.setProperty('--i', k));
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', `Ir para o slide ${i + 1}: ${s.dataset.title || ''}`);
+    b.addEventListener('click', () => go(i));
+    li.append(b);
+    pontosEl.append(li);
+  });
+  const pontos = [...pontosEl.querySelectorAll('button')];
+
+  let idx = -1;
+
+  const falaTexto = (s) => {
+    const src = s.querySelector('script.fala');
+    return src ? src.textContent.trim() : '';
+  };
+
+  /* ------------------------------------------------------------------
+     Janela do apresentador (falas.html): recebe o estado a cada troca de
+     slide e devolve comandos (próximo, anterior, ir para). Três vias, porque
+     file:// se comporta diferente em cada navegador: postMessage,
+     BroadcastChannel e localStorage. Comandos levam id contra repetição.
+     ------------------------------------------------------------------ */
+  const CANAL = 'dataqualisus-demoday';
+  let bc = null;
+  try { bc = new BroadcastChannel(CANAL); } catch (e) { bc = null; }
+  let falasWin = null;
+  const vistos = new Set();
+
+  function estado() {
+    const s = slides[idx];
+    return {
+      tipo: 'estado',
+      n: idx,
+      total,
+      title: s.dataset.title || '',
+      section: s.dataset.section || '',
+      quem: s.dataset.quem || '',
+      tempo: Number(s.dataset.tempo || 0),
+      inicio: inicioPrevisto[idx],
+      totalPrevisto,
+      fala: falaTexto(s),
+      proximo: idx + 1 < total ? { title: slides[idx + 1].dataset.title || '', quem: slides[idx + 1].dataset.quem || '' } : null,
+      titulos: slides.map((x, i) => ({ t: x.dataset.title || '', q: x.dataset.quem || '', i: inicioPrevisto[i] })),
+    };
+  }
+
+  function publicar() {
+    if (idx < 0) return;
+    const m = estado();
+    try { bc && bc.postMessage(m); } catch (e) {}
+    try { if (falasWin && !falasWin.closed) falasWin.postMessage(m, '*'); } catch (e) {}
+    try { localStorage.setItem(CANAL + ':estado', JSON.stringify(m)); } catch (e) {}
+  }
+
+  function comando(d) {
+    if (!d || typeof d !== 'object' || typeof d.tipo !== 'string') return;
+    if (d.id) {
+      if (vistos.has(d.id)) return;
+      vistos.add(d.id);
+      if (vistos.size > 200) vistos.delete(vistos.values().next().value);
+    }
+    if (d.tipo === 'prox') next();
+    else if (d.tipo === 'ant') prev();
+    else if (d.tipo === 'ir' && Number.isInteger(d.n)) go(d.n);
+    else if (d.tipo === 'pedir') publicar();
+  }
+
+  if (bc) bc.onmessage = (e) => comando(e.data);
+  window.addEventListener('message', (e) => { if (falasWin && e.source === falasWin) comando(e.data); });
+  window.addEventListener('storage', (e) => {
+    if (e.key !== CANAL + ':cmd' || !e.newValue) return;
+    try { comando(JSON.parse(e.newValue)); } catch (err) {}
+  });
+
+  function abrirFalas() {
+    if (falasWin && !falasWin.closed) { falasWin.focus(); publicar(); return; }
+    falasWin = window.open('falas.html', 'dataqualisus-falas', 'width=1180,height=800');
+    if (!falasWin) alert('O navegador bloqueou a janela. Permita pop-ups para este arquivo ou abra falas.html manualmente.');
+  }
+
+
+  /* ==================================================================
+     Caneta: desenho por cima dos slides, separado por slide.
+     Pontos guardados em unidades --u a partir do centro da tela, então
+     a tinta acompanha o slide se a janela mudar de tamanho. Pressão da
+     mesa muda a espessura; o lado borracha da caneta apaga. A tinta fica
+     salva no navegador e sobrevive a recarregar a página.
+     ================================================================== */
+  const cv = $('#tinta');
+  const ctx = cv.getContext('2d');
+  const cvM = $('#marca');
+  const ctxM = cvM.getContext('2d');
+  const barra = $('#caneta');
+  const TINTA_KEY = CANAL + ':tinta';
+  const MARCA_TEXTO = '#ffe066';
+
+  let ferramenta = 'pen';
+  let cor = '#0f6b4f';
+  let espessura = .32;
+  let tintas = {};
+  const historico = {};
+  let traco = null;
+  let apagando = null;
+  let U = 1, CX = 0, CY = 0, DPR = 1;
+  let pedido = 0;
+
+  try { tintas = JSON.parse(localStorage.getItem(TINTA_KEY) || '{}') || {}; } catch (e) { tintas = {}; }
+
+  let salvarT = 0;
+  function salvar() {
+    clearTimeout(salvarT);
+    salvarT = setTimeout(() => { try { localStorage.setItem(TINTA_KEY, JSON.stringify(tintas)); } catch (e) {} }, 300);
+  }
+
+  const doSlide = () => (tintas[idx] || (tintas[idx] = []));
+
+  function guardarHistorico() {
+    const h = historico[idx] || (historico[idx] = []);
+    h.push(doSlide().slice());
+    if (h.length > 60) h.shift();
+  }
+
+  function medir() {
+    DPR = window.devicePixelRatio || 1;
+    const w = window.innerWidth, h = window.innerHeight;
+    [cv, cvM].forEach((c) => {
+      c.width = Math.round(w * DPR);
+      c.height = Math.round(h * DPR);
+      c.style.width = w + 'px';
+      c.style.height = h + 'px';
+    });
+    U = Math.min(w / 100, (h * 1.7778) / 100);
+    CX = w / 2;
+    CY = h / 2;
+    redesenhar();
+  }
+
+  const SUAVE = .38;
+  const PASSO = .14;
+  const paraLocal = (e) => {
+    const p = e.pointerType === 'pen' ? (e.pressure || .5) : .5;
+    return [(e.clientX - CX) / U, (e.clientY - CY) / U, p];
+  };
+  const arred = (pt) => pt.map((v) => Math.round(v * 100) / 100);
+  const naTela = (pt) => [CX + pt[0] * U, CY + pt[1] * U, pt[2]];
+  let filtro = null;
+  let bruto = null;
+
+  function caminho(c, P) {
+    c.beginPath();
+    c.moveTo(P[0][0], P[0][1]);
+    if (P.length === 1) { c.lineTo(P[0][0] + .01, P[0][1]); return; }
+    if (P.length === 2) { c.lineTo(P[1][0], P[1][1]); return; }
+    for (let i = 1; i < P.length - 1; i++) {
+      c.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2);
+    }
+    const ult = P[P.length - 1];
+    c.lineTo(ult[0], ult[1]);
+  }
+
+  function pintarTraco(s) {
+    const P = s.pts.map(naTela);
+    if (!P.length) return;
+    const c = s.tool === 'hl' ? ctxM : ctx;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.strokeStyle = s.tool === 'hl' ? MARCA_TEXTO : s.color;
+    if (s.tool === 'hl') c.lineWidth = s.w * U;
+    else {
+      const pMedia = P.reduce((a, q) => a + (q[2] ?? .5), 0) / P.length;
+      c.lineWidth = s.w * U * (.75 + .5 * pMedia);
+    }
+    caminho(c, P);
+    c.stroke();
+  }
+
+  function redesenhar() {
+    pedido = 0;
+    [[ctx, cv], [ctxM, cvM]].forEach(([c, el]) => {
+      c.setTransform(DPR, 0, 0, DPR, 0, 0);
+      c.clearRect(0, 0, el.width, el.height);
+    });
+    if (idx < 0) return;
+    (tintas[idx] || []).forEach(pintarTraco);
+    if (traco) pintarTraco(traco);
+  }
+
+  const agendar = () => { if (!pedido) pedido = requestAnimationFrame(redesenhar); };
+
+  function dist(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L = dx * dx + dy * dy;
+    let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+  }
+
+  function apagarEm(pt) {
+    const lista = doSlide();
+    const resto = lista.filter((s) => {
+      const r = 1.1 + s.w / 2;
+      if (s.pts.length === 1) return Math.hypot(pt[0] - s.pts[0][0], pt[1] - s.pts[0][1]) > r;
+      for (let i = 1; i < s.pts.length; i++) if (dist(pt, s.pts[i - 1], s.pts[i]) <= r) return false;
+      return true;
+    });
+    if (resto.length !== lista.length) { tintas[idx] = resto; apagando.mudou = true; agendar(); }
+  }
+
+  const querApagar = (e) => ferramenta === 'borracha' || (e.buttons & 32) || (e.buttons & 2) || e.button === 5;
+
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  cv.addEventListener('pointerdown', (e) => {
+    if (!body.classList.contains('is-draw') || idx < 0) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    const pt = paraLocal(e);
+    if (querApagar(e)) { guardarHistorico(); apagando = { mudou: false }; apagarEm(pt); return; }
+    filtro = pt.slice();
+    bruto = pt.slice();
+    traco = ferramenta === 'hl'
+      ? { tool: 'hl', color: MARCA_TEXTO, w: 2.4, pts: [arred(pt)] }
+      : { tool: 'pen', color: cor, w: espessura, pts: [arred(pt)] };
+    agendar();
+  });
+
+  cv.addEventListener('pointermove', (e) => {
+    if (!traco && !apagando) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length ? evs : [e]).forEach((ev) => {
+      const pt = paraLocal(ev);
+      if (apagando) { apagarEm(pt); return; }
+      bruto = pt;
+      for (let k = 0; k < 3; k++) filtro[k] += (pt[k] - filtro[k]) * SUAVE;
+      const ult = traco.pts[traco.pts.length - 1];
+      if (Math.hypot(filtro[0] - ult[0], filtro[1] - ult[1]) < PASSO) return;
+      traco.pts.push(arred(filtro));
+    });
+    agendar();
+  });
+
+  function soltar() {
+    if (apagando) {
+      if (!apagando.mudou) historico[idx] && historico[idx].pop();
+      else salvar();
+      apagando = null;
+      return;
+    }
+    if (!traco) return;
+    const ult = traco.pts[traco.pts.length - 1];
+    if (bruto && Math.hypot(bruto[0] - ult[0], bruto[1] - ult[1]) > .05) traco.pts.push(arred(bruto));
+    guardarHistorico();
+    doSlide().push(traco);
+    traco = null;
+    filtro = bruto = null;
+    salvar();
+    agendar();
+  }
+
+  cv.addEventListener('pointerup', soltar);
+  cv.addEventListener('pointercancel', soltar);
+
+  function desfazer() {
+    const h = historico[idx];
+    if (!h || !h.length) return;
+    tintas[idx] = h.pop();
+    salvar();
+    redesenhar();
+  }
+
+  function limparSlide() {
+    if (!doSlide().length) return;
+    guardarHistorico();
+    tintas[idx] = [];
+    salvar();
+    redesenhar();
+  }
+
+  function limparTudo() {
+    if (!confirm('Apagar a tinta de todos os slides? (Ctrl+Z desfaz só no slide atual.)')) return;
+    Object.keys(tintas).forEach((k) => {
+      if ((tintas[k] || []).length) (historico[k] || (historico[k] = [])).push(tintas[k].slice());
+    });
+    tintas = {};
+    salvar();
+    redesenhar();
+  }
+
+  const ponteiro = $('#ponteiro');
+  let pontD = 10;
+
+  function atualizarCursor() {
+    let d;
+    ponteiro.dataset.modo = ferramenta;
+    if (ferramenta === 'borracha') { d = 2 * (1.1 + espessura / 2) * U; ponteiro.style.background = ''; }
+    else if (ferramenta === 'hl') { d = 2.4 * U; ponteiro.style.background = MARCA_TEXTO; }
+    else { d = espessura * U; ponteiro.style.background = cor; }
+    pontD = Math.max(8, d);
+    ponteiro.style.width = ponteiro.style.height = pontD + 'px';
+    cv.style.cursor = 'none';
+  }
+
+  function moverPonteiro(e) {
+    if (!body.classList.contains('is-draw')) return;
+    ponteiro.style.transform = `translate(${e.clientX - pontD / 2}px, ${e.clientY - pontD / 2}px)`;
+    ponteiro.classList.add('is-on');
+  }
+  const esconderPonteiro = () => ponteiro.classList.remove('is-on');
+
+  cv.addEventListener('pointermove', moverPonteiro);
+  cv.addEventListener('pointerdown', moverPonteiro);
+  cv.addEventListener('pointerleave', esconderPonteiro);
+
+  function atualizarBarra() {
+    barra.querySelectorAll('[data-cor]').forEach((b) => b.setAttribute('aria-pressed', String(ferramenta === 'pen' && b.dataset.cor === cor)));
+    barra.querySelectorAll('[data-ferr]').forEach((b) => b.setAttribute('aria-pressed', String(ferramenta === b.dataset.ferr)));
+    barra.querySelectorAll('[data-esp]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esp) === espessura)));
+    atualizarCursor();
+  }
+
+  function setDraw(on) {
+    body.classList.toggle('is-draw', on);
+    document.documentElement.classList.toggle('is-draw', on);
+    drawBtn.setAttribute('aria-pressed', String(on));
+    if (!on) esconderPonteiro();
+    if (!on && traco) soltar();
+  }
+  const toggleDraw = () => setDraw(!body.classList.contains('is-draw'));
+
+  barra.querySelectorAll('[data-cor]').forEach((b) => b.addEventListener('click', () => { cor = b.dataset.cor; ferramenta = 'pen'; atualizarBarra(); }));
+  barra.querySelectorAll('[data-ferr]').forEach((b) => b.addEventListener('click', () => { ferramenta = ferramenta === b.dataset.ferr ? 'pen' : b.dataset.ferr; atualizarBarra(); }));
+  barra.querySelectorAll('[data-esp]').forEach((b) => b.addEventListener('click', () => { espessura = Number(b.dataset.esp); if (ferramenta === 'borracha') ferramenta = 'pen'; atualizarBarra(); }));
+  $('[data-desfazer]').addEventListener('click', desfazer);
+  $('[data-limpar]').addEventListener('click', limparSlide);
+  $('[data-limpar-tudo]').addEventListener('click', limparTudo);
+  drawBtn.addEventListener('click', toggleDraw);
+
+  window.addEventListener('resize', () => { medir(); atualizarCursor(); });
+  atualizarBarra();
+
+  /* ------------------------------------------------------------ slides -- */
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === idx) return;
+    if (traco || apagando) soltar();
+    idx = n;
+    slides.forEach((s, i) => {
+      const on = i === n;
+      s.classList.toggle('is-active', on);
+      s.classList.toggle('is-past', i < n);
+      s.setAttribute('aria-hidden', String(!on));
+      s.inert = !on;
+    });
+    pontos.forEach((d, i) => d.setAttribute('aria-current', String(i === n)));
+    const s = slides[n];
+    body.dataset.chrome = s.dataset.chrome || 'on';
+    secaoEl.textContent = s.dataset.section || '';
+    const q = s.dataset.quem || '';
+    quemEl.replaceChildren();
+    if (q) {
+      const m = document.createElement('span');
+      m.className = 'mono-ini';
+      m.setAttribute('aria-hidden', 'true');
+      m.textContent = INICIAIS[q] || q.slice(0, 2).toUpperCase();
+      quemEl.append(m, q === 'Todos' ? 'Toda a equipe' : q);
+    }
+    atualEl.textContent = n + 1;
+    progEl.style.width = ((n + 1) / total) * 100 + '%';
+    antBtn.disabled = n === 0;
+    proxBtn.disabled = n === total - 1;
+    anuncioEl.textContent = `Slide ${n + 1} de ${total}: ${s.dataset.title || ''}${q ? '. Fala: ' + q : ''}`;
+    if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', '#' + (n + 1));
+    redesenhar();
+    publicar();
+  }
+
+  const next = () => go(idx + 1);
+  const prev = () => go(idx - 1);
+
+
+  function toggleTela() {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+
+  antBtn.addEventListener('click', prev);
+  proxBtn.addEventListener('click', next);
+  telaBtn.addEventListener('click', toggleTela);
+
+  const CORES = [...barra.querySelectorAll('[data-cor]')].map((b) => b.dataset.cor);
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); desfazer(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // dentro de botões, Espaço e Enter acionam o botão, não avançam o slide
+    const emControle = e.target.closest && e.target.closest('button, a');
+    const desenhando = body.classList.contains('is-draw');
+    if (desenhando) {
+      const k = e.key.toLowerCase();
+      if (/^[1-5]$/.test(k)) { cor = CORES[Number(k) - 1]; ferramenta = 'pen'; atualizarBarra(); return; }
+      if (k === 'h') { ferramenta = ferramenta === 'hl' ? 'pen' : 'hl'; atualizarBarra(); return; }
+      if (k === 'e') { ferramenta = ferramenta === 'borracha' ? 'pen' : 'borracha'; atualizarBarra(); return; }
+      if (k === 'z') { desfazer(); return; }
+      if (k === 'c') { limparSlide(); return; }
+    }
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': next(); e.preventDefault(); break;
+      case ' ': if (!emControle) { e.preventDefault(); next(); } break;
+      case 'ArrowDown': if (!emControle) { e.preventDefault(); next(); } break;
+      case 'ArrowLeft': case 'PageUp': prev(); e.preventDefault(); break;
+      case 'ArrowUp': if (!emControle) { e.preventDefault(); prev(); } break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(total - 1); break;
+      case 'd': case 'D': toggleDraw(); break;
+      case 'f': case 'F': toggleTela(); break;
+      case 'p': case 'P': abrirFalas(); break; // única forma de abrir as falas
+      case 'Escape': if (desenhando) setDraw(false); break;
+    }
+  });
+
+  let tx = null, ty = null;
+  document.addEventListener('touchstart', (e) => {
+    if (body.classList.contains('is-draw') || e.target.closest('.caneta')) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? next : prev)();
+    tx = ty = null;
+  });
+
+  const doHash = () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    return Number.isFinite(n) ? n - 1 : 0;
+  };
+  // só hashes numéricos trocam de slide (o link "Ir para os slides" usa #deck)
+  window.addEventListener('hashchange', () => { if (/^#\d+$/.test(location.hash)) go(doHash()); });
+
+  medir();
+  atualizarCursor();
+  go(doHash());
+})();
+</script>
+</body>
+</html>
