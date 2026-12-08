@@ -31,6 +31,24 @@ Slides em HTML único, sem build, para o Demo Day de COMP0503 (UFS, 2026.2).
 
 `Ctrl+P` imprime um slide por página, útil como PDF de contingência.
 
+## Deploy no EasyPanel
+
+A imagem é um nginx servindo os dois HTML (`Dockerfile` + `nginx.conf`); os `.md` ficam fora dela.
+
+1. Suba este repositório para o GitHub.
+2. No EasyPanel: **Create Service → App**, em **Source** escolha o repositório e a branch `main`.
+3. Em **Build**, escolha **Dockerfile** (caminho `Dockerfile`).
+4. Em **Domains**, aponte o domínio para a **porta 80** do container e ative HTTPS.
+5. Clique em **Deploy**. A rota `/saude` responde `ok` e é usada no healthcheck da imagem.
+
+Teste local:
+
+```bash
+docker build -t apresentacao-dataqualisus . && docker run --rm -p 8080:80 apresentacao-dataqualisus
+```
+
+A apresentação abre em `/`; a janela do apresentador (`P`) usa `/falas.html` no mesmo domínio.
+
 ## Antes de apresentar
 
 Versão, commit, data, domínio e status do CI ficam no objeto `DADOS`, no início do `<script>` de `apresentacao.html`. Confira a lista do fim do `ROTEIRO.md`.
